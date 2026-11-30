@@ -519,9 +519,105 @@ body.move-mode .card{cursor:pointer}
   .org-grid{grid-template-columns:repeat(3,1fr)}
   .tools-grid,.services-grid{grid-template-columns:repeat(4,1fr)}
 }
+
+/* La nevicata è dietro l'app. Il riquadro di benvenuto ha il proprio cielo. */
+:root[data-winter] body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+#snowPage, #snowHero {
+  display: block;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+#snowPage { position: fixed; inset: 0; z-index: -1; }
+#snowHero { position: absolute; inset: 0; z-index: 1; }
+#snowPage[hidden], #snowHero[hidden] { display: none; }
+:root[data-winter] {
+  --bg: #e5eef3;
+  --topfade: rgba(229, 238, 243, .96);
+  --snow-color: #287293;
+  --sky-left: #f5fafb;
+  --sky-middle: #dfedf2;
+  --sky-right: #a4c6d6;
+  --far-ridge: #b7cfd9;
+  --near-ridge: #85abba;
+  --ridge-light: #edf6f6;
+  --pine: #497c84;
+  --pine-light: #cae0e1;
+  --moon: #fff3cc;
+  --winter-title: #183541;
+  --winter-copy: #3d5965;
+  --sky-line: #b1c7ce;
+}
+:root[data-theme="dark"][data-winter] {
+  --bg: #18262e;
+  --topfade: rgba(24, 38, 46, .96);
+  --snow-color: #f1fbff;
+  --sky-left: #1c303c;
+  --sky-middle: #234452;
+  --sky-right: #356170;
+  --far-ridge: #50727e;
+  --near-ridge: #385967;
+  --ridge-light: #94b5bd;
+  --pine: #183b43;
+  --pine-light: #9abcc2;
+  --moon: #ffebc1;
+  --winter-title: #f1f8f7;
+  --winter-copy: #d3e2e8;
+  --sky-line: #435d69;
+}
+:root[data-winter] .hero { position: relative; isolation: isolate; overflow: hidden; }
+:root[data-winter] .hero-copy { position: relative; z-index: 2; }
+.winter-landscape { display: none; pointer-events: none; }
+:root[data-winter] .hero {
+  display: flex;
+  align-items: center;
+  min-height: 156px;
+  padding: clamp(18px, 2.45vw, 29px);
+  color: var(--winter-title);
+  background: linear-gradient(110deg, var(--sky-left) 6%, var(--sky-middle) 57%, var(--sky-right));
+  border-color: var(--sky-line);
+}
+:root[data-winter] .hero-copy { width: min(74%, 745px); }
+:root[data-winter] .hero p { color: var(--winter-copy); }
+:root[data-winter] .winter-landscape {
+  display: block;
+  position: absolute;
+  inset: auto 0 0 auto;
+  height: 100%;
+  width: 49%;
+  z-index: 0;
+  mask-image: linear-gradient(90deg, transparent, black 32%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 32%);
+}
+@media (max-width: 650px) {
+  :root[data-winter] .hero { min-height: 160px; }
+  :root[data-winter] .hero-copy { width: 78%; }
+}
+@media (max-width: 520px) {
+  :root[data-winter] .hero { min-height: 0; padding: 16px 16px 26px; }
+  :root[data-winter] .hero-copy { width: 90%; }
+  :root[data-winter] .winter-landscape {
+    width: 56%;
+    height: 82%;
+    opacity: .73;
+    mask-image: linear-gradient(90deg, transparent, black 75%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 75%);
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  :root[data-winter] .hero { min-height: 85px; padding: 12px 15px; }
+}
+@media print {
+  #snowPage, #snowHero { display: none !important; }
+}
 </style>
 </head>
 <body>
+<canvas id="snowPage" aria-hidden="true" hidden></canvas>
 <div class="app">
   <header class="sync-header">
     <div class="topbar">
@@ -560,8 +656,42 @@ body.move-mode .card{cursor:pointer}
   <div class="birthday-balloons" id="birthdayBalloons" aria-hidden="true" hidden></div>
 
   <section class="hero">
-    <h2>Tutta la Maritano in un posto solo.</h2>
-    <p>Strumenti, organizzazione, servizi istituzionali, materiali e risorse del plesso, raccolti in una Home unica e facile da consultare.</p>
+    <svg class="winter-landscape" viewBox="0 0 500 165" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="ridge-wash" x1="0" x2="0.8" y1="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop offset="0" stop-color="var(--ridge-light)"></stop><stop offset="1" stop-color="var(--far-ridge)"></stop>
+        </linearGradient>
+        <g id="fir">
+          <path fill="var(--pine)" d="M0 -39 Q-1 -32 -6 -27 L-3 -28 Q-5 -23 -9 -20 L-5 -21 Q-7 -16 -12 -13 L-7 -14 Q-10 -8 -15 -5 Q-8 -3 -1 -4 L-1 0 H2 V-4 Q9 -4 15 -6 Q10 -9 7 -14 L13 -13 Q8 -17 5 -22 L10 -20 Q6 -24 3 -29 L7 -27 Q2 -32 0 -39Z"></path>
+          <path fill="none" stroke="var(--pine-light)" stroke-width="1" stroke-linecap="round" d="M0 -35 Q-2 -29 -5 -27 M-2 -24 Q-4 -21 -7 -20 M-4 -16 Q-6 -14 -9 -13 M-6 -10 L-11 -7"></path>
+        </g>
+      </defs>
+      <circle cx="431" cy="36" r="22.5" fill="var(--moon)" opacity=".14"></circle>
+      <circle cx="431" cy="36" r="16" fill="var(--moon)" opacity=".98"></circle>
+      <path fill="var(--far-ridge)" d="M0 129 25 122 39 125 71 110 86 119 117 100 130 102 159 80 173 83 192 68 206 77 219 67 229 66 242 55 252 63 266 65 282 83 299 71 311 60 322 62 352 39 363 46 374 38 401 63 412 56 422 61 433 52 452 69 463 65 479 79 500 72 V165 H0Z"></path>
+      <path fill="url(#ridge-wash)" d="m137 100 22 -20 14 3 19 -15 -8 12 -5 1 -11 11 2 -6 -8 -1 -9 10 2 -7z M204 83 219 67 229 66 242 55 252 63 266 65 273 75 253 67 249 70 241 61 237 70 233 68 222 77 225 71z M323 68 352 39 363 46 374 38 397 60 383 53 375 45 366 57 368 51 363 52 354 46 347 55 348 49 336 61 335 59z M420 67 433 52 452 69 441 64 434 57 429 64 429 61z"></path>
+      <path fill="var(--near-ridge)" d="M0 140 Q54 141 98 125 T176 110 Q210 106 239 122 Q263 127 290 112 T345 99 Q376 97 405 85 T470 82 Q490 84 500 78 V165 H0Z"></path>
+      <path fill="var(--ridge-light)" opacity=".64" d="M24 144 Q86 146 139 131 T233 128 Q256 132 271 136 Q228 129 190 135 T112 147 Q70 152 24 144Z"></path>
+      <g opacity=".67">
+        <use href="#fir" transform="translate(315 144) scale(.43)"></use><use href="#fir" transform="translate(324 144) scale(.56)"></use>
+        <use href="#fir" transform="translate(331 147) scale(.43)"></use><use href="#fir" transform="translate(458 109) scale(.40)"></use>
+        <use href="#fir" transform="translate(465 108) scale(.52)"></use><use href="#fir" transform="translate(473 111) scale(.45)"></use>
+      </g>
+      <path fill="var(--ridge-light)" d="M0 158 Q53 143 114 149 T220 151 Q288 137 329 141 T399 140 Q448 119 500 113 V165 H0Z"></path>
+      <g>
+        <use href="#fir" transform="translate(364 152) scale(.54)"></use><use href="#fir" transform="translate(375 152) scale(.84)"></use>
+        <use href="#fir" transform="translate(387 154) scale(.62)"></use>
+        <use href="#fir" transform="translate(427 143) scale(.58)"></use><use href="#fir" transform="translate(438 142) scale(.91)"></use>
+        <use href="#fir" transform="translate(459 143) scale(1.48)"></use><use href="#fir" transform="translate(475 146) scale(.94)"></use>
+        <use href="#fir" transform="translate(494 144) scale(1.76)"></use>
+      </g>
+      <path fill="var(--pine-light)" d="M296 165 Q344 148 381 154 Q427 160 458 146 Q479 138 500 139 V165Z"></path>
+    </svg>
+    <canvas id="snowHero" aria-hidden="true" hidden></canvas>
+    <div class="hero-copy">
+      <h2>Tutta la Maritano in un posto solo.</h2>
+      <p>Strumenti, organizzazione, servizi istituzionali, materiali e risorse del plesso, raccolti in una Home unica e facile da consultare.</p>
+    </div>
   </section>
 
   <div class="global-doc-alert" id="globalDocAlert" role="status" aria-live="polite" hidden>
@@ -2498,6 +2628,183 @@ if ("serviceWorker" in navigator) {
       .catch(err => console.warn("Service worker non disponibile:", err));
   });
 }
+</script>
+
+<script id="neve-stagionale">
+'use strict';
+
+(() => {
+  const seasonalRanges = [{ effect: 'snow', from: '12-01', to: '12-23' }];
+
+  function effectForDate(date) {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const key = month + '-' + day;
+    const range = seasonalRanges.find(({ from, to }) => (
+      from <= to ? from <= key && key <= to : key >= from || key <= to
+    ));
+    return range?.effect;
+  }
+
+  const root = document.documentElement;
+  const hero = document.querySelector('.hero');
+  const copy = hero.querySelector('.hero-copy');
+  const quiet = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+
+  function field(canvas) {
+    return { canvas, context: canvas.getContext('2d'), width: 0, height: 0, flakes: [] };
+  }
+
+  const page = field(document.getElementById('snowPage'));
+  const banner = field(document.getElementById('snowHero'));
+  let active = false;
+  let frame = 0;
+  let midnightTimer = 0;
+  let previousFrame = 0;
+  let seconds = 0;
+  let sizesChanged = true;
+  let ink;
+  let copyEdge = 0;
+  const fullTurn = Math.PI * 2;
+
+  function between(minimum, maximum) {
+    return minimum + Math.random() * (maximum - minimum);
+  }
+
+  function measure(scene, isBanner) {
+    const rect = scene.canvas.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    if (scene.width === width && scene.height === height && scene.pixelRatio === pixelRatio) return;
+    scene.width = width;
+    scene.height = height;
+    scene.pixelRatio = pixelRatio;
+    scene.canvas.width = Math.round(width * pixelRatio);
+    scene.canvas.height = Math.round(height * pixelRatio);
+    scene.context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+    const area = width * height;
+    const count = isBanner
+      ? Math.max(13, Math.min(42, Math.round(area / 4300)))
+      : Math.max(24, Math.min(108, Math.round(area / 9500)));
+    scene.flakes = Array.from({ length: count }, (_, index) => {
+      const crystal = index % 4 === 0;
+      const radius = crystal ? between(3.2, 6.6) : between(1.0, 2.5);
+      return {
+        crystal, radius,
+        x: between(0, width + 60),
+        y: (index + Math.random()) / count * (height + 24),
+        alpha: crystal ? between(.52, .78) : between(.42, .75),
+        speed: 9 + radius * 2.3 + between(0, 11),
+        phase: between(0, fullTurn),
+        sway: between(5, 15),
+        pulse: between(.25, .6),
+        spin: between(-.33, .33)
+      };
+    });
+  }
+
+  function traceCrystal(ctx, x, y, radius, angle) {
+    ctx.beginPath();
+    for (let arm = 0; arm < 6; arm++) {
+      const a = angle + arm * Math.PI / 3;
+      const dx = Math.cos(a) * radius;
+      const dy = Math.sin(a) * radius;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + dx, y + dy);
+      ctx.moveTo(x + dx * .46 - dy * .23, y + dy * .46 + dx * .23);
+      ctx.lineTo(x + dx * .67, y + dy * .67);
+      ctx.lineTo(x + dx * .46 + dy * .23, y + dy * .46 - dx * .23);
+    }
+    ctx.stroke();
+  }
+
+  function paint(scene, isBanner) {
+    const { context: ctx, width, height } = scene;
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = ctx.strokeStyle = ink;
+    ctx.lineCap = 'round';
+    for (const flake of scene.flakes) {
+      const x = (flake.x + seconds * 2) % (width + 60) - 30
+        + flake.sway * Math.sin(flake.phase + seconds * flake.pulse);
+      const y = (flake.y + seconds * flake.speed) % (height + 24) - 12;
+      const strength = isBanner ? Math.max(.18, Math.min(1, .18 + (x - copyEdge + 30) / 85)) : 1;
+      ctx.globalAlpha = flake.alpha * strength;
+      if (flake.crystal) {
+        ctx.lineWidth = Math.max(.8, flake.radius * .19);
+        traceCrystal(ctx, x, y, flake.radius, flake.phase + seconds * flake.spin);
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, flake.radius, 0, fullTurn);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function render(now) {
+    frame = 0;
+    if (!active || document.hidden) return;
+    if (sizesChanged) {
+      measure(page, false);
+      measure(banner, true);
+      copyEdge = copy.getBoundingClientRect().right - hero.getBoundingClientRect().left;
+      ink = getComputedStyle(root).getPropertyValue('--snow-color').trim();
+      sizesChanged = false;
+    }
+    if (!quiet?.matches) {
+      if (previousFrame && now - previousFrame < 1000 / 30 - 1) {
+        frame = requestAnimationFrame(render);
+        return;
+      }
+      if (previousFrame) seconds += Math.min((now - previousFrame) / 1000, .1);
+      previousFrame = now;
+    }
+    paint(page, false);
+    paint(banner, true);
+    if (!quiet?.matches) frame = requestAnimationFrame(render);
+  }
+
+  function refreshDrawing() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    previousFrame = 0;
+    sizesChanged = true;
+    if (active && !document.hidden) frame = requestAnimationFrame(render);
+  }
+
+  function refreshDate() {
+    clearTimeout(midnightTimer);
+    const now = new Date();
+    if (!document.hidden) {
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      midnightTimer = setTimeout(refreshDate, tomorrow - now + 50);
+    }
+
+    const winter = effectForDate(now) === 'snow';
+    root.toggleAttribute('data-winter', winter);
+    active = winter && !!page.context && !!banner.context;
+    page.canvas.hidden = banner.canvas.hidden = !active;
+    refreshDrawing();
+  }
+
+  if (quiet?.addEventListener) quiet.addEventListener('change', refreshDrawing);
+  else quiet?.addListener?.(refreshDrawing);
+
+  window.addEventListener('resize', refreshDrawing, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(refreshDrawing).observe(hero);
+  new MutationObserver(refreshDrawing).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('visibilitychange', refreshDate);
+  window.addEventListener('pageshow', refreshDate);
+  window.addEventListener('pagehide', () => {
+    clearTimeout(midnightTimer);
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    previousFrame = 0;
+  });
+  refreshDate();
+})();
 </script>
 
 </body>
