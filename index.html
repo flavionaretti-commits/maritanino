@@ -614,6 +614,61 @@ body.move-mode .card{cursor:pointer}
 @media print {
   #snowPage, #snowHero { display: none !important; }
 }
+
+/* Natale: paesaggio originale animato, senza modificare il tema invernale. */
+.christmas-art,.santa-hat{display:none;pointer-events:none}
+.logo-wrap{position:relative;display:flex;flex:0 0 auto}
+:root[data-christmas]{
+  --bg:#e5edf5;
+  --topfade:rgba(229,237,245,.97);
+  --christmas-veil:rgba(229,237,245,.72);
+}
+:root[data-theme="dark"][data-christmas]{
+  --bg:#142536;
+  --topfade:rgba(20,37,54,.97);
+  --christmas-veil:rgba(13,25,40,.76);
+}
+:root[data-christmas] body{
+  min-height:100vh;min-height:100dvh;isolation:isolate;
+}
+:root[data-christmas] body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(var(--christmas-veil),var(--christmas-veil)),url("./natale-animato.svg") center/cover no-repeat;
+}
+:root[data-christmas] .hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;align-items:center;padding:0;
+  background:#102e47;color:#fff7e7;border-color:#7893aa;
+}
+:root[data-christmas] .hero-copy{
+  flex:1 1 43%;min-width:0;padding:clamp(16px,2.4vw,30px);
+}
+:root[data-christmas] .hero p{color:#e2edf6}
+:root[data-christmas] .christmas-art{
+  display:block;flex:0 0 57%;width:57%;height:auto;align-self:stretch;
+  object-fit:contain;object-position:center;
+}
+:root[data-christmas] .santa-hat{
+  display:block;position:absolute;z-index:3;top:-23%;left:-12%;
+  width:82%;height:auto;overflow:visible;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.24));
+}
+@media(max-width:680px){
+  :root[data-christmas] .hero{flex-direction:column;align-items:stretch}
+  :root[data-christmas] .hero-copy{flex:auto;padding:16px}
+  :root[data-christmas] .christmas-art{flex:auto;width:100%;height:auto}
+}
+@media(orientation:landscape) and (max-height:560px){
+  :root[data-christmas] .christmas-art{max-height:180px}
+}
+@media print{
+  :root[data-christmas] body::before,
+  :root[data-christmas] .christmas-art,
+  :root[data-christmas] .santa-hat{display:none!important}
+  :root[data-christmas] .hero{background:var(--panel);color:var(--ink)}
+  :root[data-christmas] .hero p{color:var(--muted)}
+}
+
 </style>
 </head>
 <body>
@@ -622,7 +677,15 @@ body.move-mode .card{cursor:pointer}
   <header class="sync-header">
     <div class="topbar">
       <div class="brand">
-        <div class="logo">M</div>
+        <div class="logo-wrap"><div class="logo">M</div>
+          <svg class="santa-hat" viewBox="0 0 64 44" aria-hidden="true" focusable="false">
+            <g transform="rotate(-13 32 24)">
+              <path d="M12 30C15 19 21 5 35 5c12 0 17 10 18 18l-8 3c-3-7-6-9-10-9l7 15z" fill="#b91c2d" stroke="#861322" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M16 27C21 14 26 9 35 7c-5 5-7 11-8 20z" fill="#ef4444"/>
+              <rect x="7" y="27" width="40" height="10" rx="5" fill="#fffdf8" stroke="#e0e5e9" stroke-width="1"/>
+              <circle cx="53" cy="24" r="6" fill="#fffdf8" stroke="#e0e5e9" stroke-width="1"/>
+            </g>
+          </svg></div>
         <div>
           <h1>MARITANINO</h1>
           <small>Il cruscotto digitale della Maritano</small>
@@ -692,6 +755,7 @@ body.move-mode .card{cursor:pointer}
       <h2>Tutta la Maritano in un posto solo.</h2>
       <p>Strumenti, organizzazione, servizi istituzionali, materiali e risorse del plesso, raccolti in una Home unica e facile da consultare.</p>
     </div>
+    <img class="christmas-art" alt="" aria-hidden="true" width="1000" height="563" src="./natale-animato.svg">
   </section>
 
   <div class="global-doc-alert" id="globalDocAlert" role="status" aria-live="polite" hidden>
@@ -2634,7 +2698,10 @@ if ("serviceWorker" in navigator) {
 'use strict';
 
 (() => {
-  const seasonalRanges = [{ effect: 'snow', from: '12-01', to: '12-23' }];
+  const seasonalRanges = [
+    { effect: 'snow', from: '12-01', to: '12-23' },
+    { effect: 'christmas', from: '12-24', to: '01-06' }
+  ];
 
   function effectForDate(date) {
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -2782,8 +2849,10 @@ if ("serviceWorker" in navigator) {
       midnightTimer = setTimeout(refreshDate, tomorrow - now + 50);
     }
 
-    const winter = effectForDate(now) === 'snow';
+    const effect = effectForDate(now);
+    const winter = effect === 'snow';
     root.toggleAttribute('data-winter', winter);
+    root.toggleAttribute('data-christmas', effect === 'christmas');
     active = winter && !!page.context && !!banner.context;
     page.canvas.hidden = banner.canvas.hidden = !active;
     refreshDrawing();

@@ -1,9 +1,10 @@
-const CACHE_NAME = "maritanino-shell-v18-neve-dicembre";
+const CACHE_NAME = "maritanino-shell-v19-natale-animato";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./natale-animato.svg",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
