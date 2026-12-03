@@ -669,6 +669,20 @@ body.move-mode .card{cursor:pointer}
   :root[data-christmas] .hero p{color:var(--muted)}
 }
 
+
+/* Carnevale: la home rimane quella di sempre. */
+.harLequin-mask{display:none;pointer-events:none}
+:root[data-carnival] body{min-height:100vh;min-height:100dvh;isolation:isolate}
+:root[data-carnival] .hero{position:relative;isolation:isolate;overflow:hidden}
+:root[data-carnival] .hero-copy{position:relative;z-index:2}
+:root[data-carnival] .harLequin-mask{
+  display:block;position:absolute;z-index:3;top:-19%;right:-8%;
+  width:86%;height:auto;overflow:visible;
+  transform:rotate(11deg);
+  filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.32));
+}
+@media print{.harLequin-mask{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -685,6 +699,19 @@ body.move-mode .card{cursor:pointer}
               <rect x="7" y="27" width="40" height="10" rx="5" fill="#fffdf8" stroke="#e0e5e9" stroke-width="1"/>
               <circle cx="53" cy="24" r="6" fill="#fffdf8" stroke="#e0e5e9" stroke-width="1"/>
             </g>
+          </svg>
+          <svg class="harLequin-mask" viewBox="0 0 74 34" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="harlequin-diamonds" width="24" height="32" patternUnits="userSpaceOnUse">
+                <rect width="24" height="32" fill="#e52b58"/>
+                <path d="M12 0 24 8 12 16 0 8Z" fill="#198cce"/>
+                <path d="M12 16 24 24 12 32 0 24Z" fill="#29a56d"/>
+                <path d="M0 8 12 16 0 24 -12 16Z" fill="#ffc52d"/>
+                <path d="M24 8 36 16 24 24 12 16Z" fill="#743dcc"/>
+              </pattern>
+            </defs>
+            <path d="M5 4Q19 2 32 10Q37 14 42 10Q55 2 69 4Q67 27 53 28Q45 28 37 21Q29 28 21 28Q7 27 5 4Z M11 12Q20 9 29 18Q20 24 14 18Q11 15 11 12Z M63 12Q54 9 45 18Q54 24 60 18Q63 15 63 12Z" fill="url(#harlequin-diamonds)" fill-rule="evenodd" stroke="#e4ab35" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="5" cy="4" r="2" fill="#ffdb67"/><circle cx="69" cy="4" r="2" fill="#ffdb67"/>
           </svg></div>
         <div>
           <h1>MARITANINO</h1>
@@ -752,7 +779,7 @@ body.move-mode .card{cursor:pointer}
     </svg>
     <canvas id="snowHero" aria-hidden="true" hidden></canvas>
     <div class="hero-copy">
-      <h2>Tutta la Maritano in un posto solo.</h2>
+      <h2 id="seasonalHeroTitle">Tutta la Maritano in un posto solo.</h2>
       <p>Strumenti, organizzazione, servizi istituzionali, materiali e risorse del plesso, raccolti in una Home unica e facile da consultare.</p>
     </div>
     <img class="christmas-art" alt="" aria-hidden="true" width="1000" height="563" src="./natale-animato.svg">
@@ -2700,7 +2727,8 @@ if ("serviceWorker" in navigator) {
 (() => {
   const seasonalRanges = [
     { effect: 'snow', from: '12-01', to: '12-23' },
-    { effect: 'christmas', from: '12-24', to: '01-06' }
+    { effect: 'christmas', from: '12-24', to: '01-06' },
+    { effect: 'carnival', from: '01-07', to: '02-09' }
   ];
 
   function effectForDate(date) {
@@ -2725,6 +2753,10 @@ if ("serviceWorker" in navigator) {
   const page = field(document.getElementById('snowPage'));
   const banner = field(document.getElementById('snowHero'));
   let active = false;
+  let carnival = false;
+  const heroTitle = document.getElementById("seasonalHeroTitle");
+  const normalHeroTitle = heroTitle.textContent;
+  const confettiColors = ["#ed4264","#f6b91a","#258cdd","#26ac72","#a55ad9","#f77a26","#16b4be"];
   let frame = 0;
   let midnightTimer = 0;
   let previousFrame = 0;
@@ -2752,9 +2784,19 @@ if ("serviceWorker" in navigator) {
     scene.context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     const area = width * height;
-    const count = isBanner
-      ? Math.max(13, Math.min(42, Math.round(area / 4300)))
-      : Math.max(24, Math.min(108, Math.round(area / 9500)));
+    const count = carnival
+      ? (isBanner ? Math.max(10, Math.min(30, Math.round(area / 5600))) : Math.max(32, Math.min(135, Math.round(area / 7600))))
+      : (isBanner ? Math.max(13, Math.min(42, Math.round(area / 4300))) : Math.max(24, Math.min(108, Math.round(area / 9500))));
+    if (carnival) {
+      scene.flakes = Array.from({length:count}, (_, index) => ({
+        x: between(0,width+60), y:(index+Math.random())/count*(height+24),
+        radius:between(2.4,4.7), color:confettiColors[index%confettiColors.length],
+        alpha:between(.63,.9), speed:between(25,57), phase:between(0,fullTurn),
+        sway:between(7,22), pulse:between(.7,1.5), spin:between(-1.7,1.7),
+        round:index%5===0
+      }));
+      return;
+    }
     scene.flakes = Array.from({ length: count }, (_, index) => {
       const crystal = index % 4 === 0;
       const radius = crystal ? between(3.2, 6.6) : between(1.0, 2.5);
@@ -2798,7 +2840,20 @@ if ("serviceWorker" in navigator) {
       const y = (flake.y + seconds * flake.speed) % (height + 24) - 12;
       const strength = isBanner ? Math.max(.18, Math.min(1, .18 + (x - copyEdge + 30) / 85)) : 1;
       ctx.globalAlpha = flake.alpha * strength;
-      if (flake.crystal) {
+      if (carnival) {
+        ctx.save();
+        ctx.globalAlpha = flake.alpha * (isBanner ? .38 : 1);
+        ctx.translate(x,y);
+        ctx.rotate(flake.phase+seconds*flake.spin);
+        ctx.scale(Math.cos(flake.phase+seconds*1.6)*.65+.35,1);
+        ctx.fillStyle = flake.color;
+        if (flake.round) {
+          ctx.beginPath(); ctx.arc(0,0,flake.radius*.8,0,fullTurn); ctx.fill();
+        } else {
+          ctx.fillRect(-flake.radius,-flake.radius*.62,flake.radius*2,flake.radius*1.24);
+        }
+        ctx.restore();
+      } else if (flake.crystal) {
         ctx.lineWidth = Math.max(.8, flake.radius * .19);
         traceCrystal(ctx, x, y, flake.radius, flake.phase + seconds * flake.spin);
       } else {
@@ -2853,7 +2908,16 @@ if ("serviceWorker" in navigator) {
     const winter = effect === 'snow';
     root.toggleAttribute('data-winter', winter);
     root.toggleAttribute('data-christmas', effect === 'christmas');
-    active = winter && !!page.context && !!banner.context;
+    const nextCarnival = effect === 'carnival';
+    if (nextCarnival !== carnival) {
+      page.width = banner.width = 0;
+      seconds = 0;
+    }
+    carnival = nextCarnival;
+    root.toggleAttribute('data-carnival', carnival);
+    heroTitle.textContent = carnival && now.getMonth() === 0 && now.getDate() === 7
+      ? 'Welcome back, MARITANINO!' : normalHeroTitle;
+    active = (winter || carnival) && !!page.context && !!banner.context;
     page.canvas.hidden = banner.canvas.hidden = !active;
     refreshDrawing();
   }
