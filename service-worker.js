@@ -1,4 +1,4 @@
-const CACHE_NAME = "maritanino-shell-v32-stella-befana-mare";
+const CACHE_NAME = "maritanino-shell-v33-capodanno";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
