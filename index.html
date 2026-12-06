@@ -699,6 +699,33 @@ body.move-mode .card{cursor:pointer}
 :root[data-spring] .sync-header{z-index:20}
 :root[data-spring] .spring-flower{display:block;position:absolute;top:-14%;right:-10%;width:43%;height:auto;z-index:3;filter:drop-shadow(0 1px 1px #0003)}
 @media print{.spring-flower{display:none!important}}
+
+/* Estate: mare animato nel riquadro di benvenuto, tessere inalterate. */
+.summer-art{display:none;pointer-events:none}
+:root[data-summer]{--bg:#e5f4f3;--topfade:rgba(229,244,243,.96)}
+:root[data-theme="dark"][data-summer]{--bg:#132c36;--topfade:rgba(19,44,54,.96)}
+:root[data-summer] body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,#37adad))}
+:root[data-summer] .hero{position:relative;display:flex;align-items:center;padding:0;overflow:hidden;background:linear-gradient(120deg,#f5fcfa,#d1eeed);color:#183e4c;border-color:#96cecf}
+:root[data-summer] .hero-copy{flex:1 1 43%;min-width:0;padding:clamp(16px,2.4vw,30px)}
+:root[data-summer] .hero p{color:#345d66}
+:root[data-summer] .summer-art{display:block;width:57%;flex:0 0 57%;height:auto;align-self:stretch;object-fit:cover;object-position:center}
+:root[data-theme="dark"][data-summer] .hero{background:linear-gradient(120deg,#18333e,#254957);color:#effafa;border-color:#3e6872}
+:root[data-theme="dark"][data-summer] .hero p{color:#d4e9eb}
+:root[data-theme="dark"][data-summer] .summer-art{filter:brightness(.72) saturate(.85)}
+@media(max-width:680px){
+ :root[data-summer] .hero{flex-direction:column;align-items:stretch}
+ :root[data-summer] .hero-copy{flex:auto;padding:16px}
+ :root[data-summer] .summer-art{flex:auto;width:100%;height:auto}
+}
+@media(orientation:landscape) and (max-height:560px){
+ :root[data-summer] .summer-art{max-height:180px}
+}
+@media print{
+ :root[data-summer] .summer-art{display:none!important}
+ :root[data-summer] .hero{background:var(--panel);color:var(--ink)}
+ :root[data-summer] .hero p{color:var(--muted)}
+}
+
 </style>
 </head>
 <body>
@@ -811,6 +838,7 @@ body.move-mode .card{cursor:pointer}
       <p>Strumenti, organizzazione, servizi istituzionali, materiali e risorse del plesso, raccolti in una Home unica e facile da consultare.</p>
     </div>
     <img class="christmas-art" alt="" aria-hidden="true" width="1000" height="563" src="./natale-animato.svg">
+    <img class="summer-art" alt="" aria-hidden="true" width="1000" height="480" src="./estate-animata.svg">
   </section>
 
   <div class="global-doc-alert" id="globalDocAlert" role="status" aria-live="polite" hidden>
@@ -2810,6 +2838,11 @@ if ("serviceWorker" in navigator) {
     const schoolEnd=lastSchoolDay(year);
     const springEnd=schoolEnd ? key<=schoolEnd : key<seasonDay(year,true);
     if (key>=seasonDay(year) && springEnd) return 'spring';
+    // Il calendario scolastico prevale; senza dati si usa il solstizio.
+    const configuredEnd=schoolCalendar[(year-1)+'-'+year]?.summerEnd;
+    const summerEnd=typeof configuredEnd==='string' && /^\d{4}-08-31$/.test(configuredEnd) && configuredEnd.startsWith(String(year)+'-') ? configuredEnd.slice(5) : '08-31';
+    const summerStarted=schoolEnd ? key>schoolEnd : key>=seasonDay(year,true);
+    if (summerStarted && key<=summerEnd) return 'summer';
     return undefined;
   }
 
@@ -3058,6 +3091,7 @@ if ("serviceWorker" in navigator) {
     const winter = effect === 'snow';
     root.toggleAttribute('data-winter', winter);
     root.toggleAttribute('data-christmas', effect === 'christmas');
+    root.toggleAttribute('data-summer', effect === 'summer');
     const nextCarnival = effect === 'carnival';
     const nextValentine = effect === 'valentine';
     const nextSpring = effect === 'spring';
