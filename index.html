@@ -3119,7 +3119,8 @@ if ("serviceWorker" in navigator) {
     root.toggleAttribute('data-spring', spring);
     root.toggleAttribute('data-carnival', carnival);
     root.toggleAttribute('data-valentine', valentine);
-    heroTitle.textContent = effect === 'school-finale' ? 'Buone vacanze, MARITANINO!' :
+    heroTitle.textContent = now.getMonth() === 6 && now.getDate() === 1 ? 'Buone vacanze, MARITANINO!' :
+      effect === 'school-finale' ? 'Ultimo giorno di scuola!' :
       carnival && now.getMonth() === 0 && now.getDate() === 7 ? 'Welcome back, MARITANINO!' : normalHeroTitle;
     active = (winter || carnival || valentine || spring) && !!page.context && !!banner.context;
     page.canvas.hidden = !active;
