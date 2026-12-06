@@ -1,4 +1,4 @@
-const CACHE_NAME = "maritanino-shell-v20-carnevale";
+const CACHE_NAME = "maritanino-shell-v21-san-valentino";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
