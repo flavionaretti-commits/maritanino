@@ -726,10 +726,22 @@ body.move-mode .card{cursor:pointer}
  :root[data-summer] .hero p{color:var(--muted)}
 }
 
+
+/* Ultimo giorno di lezione: festa per un giorno, senza alterare la home. */
+:root[data-school-finale] body{min-height:100vh;min-height:100dvh}
+:root[data-school-finale] .hero{position:relative;isolation:isolate;overflow:hidden}
+:root[data-school-finale] .hero-copy{position:relative;z-index:2}
+:root[data-school-finale] .hero h2{color:var(--orange-strong)}
+#schoolFireworks{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+:root[data-school-finale] #schoolFireworks:not([hidden]){display:block}
+:root[data-school-finale] .sync-header{z-index:20}
+@media print{#schoolFireworks{display:none!important}}
+
 </style>
 </head>
 <body>
 <canvas id="snowPage" aria-hidden="true" hidden></canvas>
+<canvas id="schoolFireworks" aria-hidden="true" hidden></canvas>
 <div class="app">
   <header class="sync-header">
     <div class="topbar">
@@ -2836,6 +2848,7 @@ if ("serviceWorker" in navigator) {
     if (range) return range.effect;
     const year=date.getFullYear();
     const schoolEnd=lastSchoolDay(year);
+    if (schoolEnd && key===schoolEnd) return 'school-finale';
     const springEnd=schoolEnd ? key<=schoolEnd : key<seasonDay(year,true);
     if (key>=seasonDay(year) && springEnd) return 'spring';
     // Il calendario scolastico prevale; senza dati si usa il solstizio.
@@ -3092,6 +3105,7 @@ if ("serviceWorker" in navigator) {
     root.toggleAttribute('data-winter', winter);
     root.toggleAttribute('data-christmas', effect === 'christmas');
     root.toggleAttribute('data-summer', effect === 'summer');
+    root.toggleAttribute('data-school-finale', effect === 'school-finale');
     const nextCarnival = effect === 'carnival';
     const nextValentine = effect === 'valentine';
     const nextSpring = effect === 'spring';
@@ -3105,8 +3119,8 @@ if ("serviceWorker" in navigator) {
     root.toggleAttribute('data-spring', spring);
     root.toggleAttribute('data-carnival', carnival);
     root.toggleAttribute('data-valentine', valentine);
-    heroTitle.textContent = carnival && now.getMonth() === 0 && now.getDate() === 7
-      ? 'Welcome back, MARITANINO!' : normalHeroTitle;
+    heroTitle.textContent = effect === 'school-finale' ? 'Buone vacanze, MARITANINO!' :
+      carnival && now.getMonth() === 0 && now.getDate() === 7 ? 'Welcome back, MARITANINO!' : normalHeroTitle;
     active = (winter || carnival || valentine || spring) && !!page.context && !!banner.context;
     page.canvas.hidden = !active;
     banner.canvas.hidden = !active || valentine || spring;
@@ -3139,6 +3153,88 @@ if ("serviceWorker" in navigator) {
     }
     refreshDate();
   }).catch(()=>{});
+})();
+</script>
+
+
+<script id="school-finale-fireworks">
+'use strict';
+(() => {
+  const root=document.documentElement;
+  const canvas=document.getElementById('schoolFireworks');
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const colors=['#e77722','#e84b70','#7652c9','#2697c9','#25a679','#e5b12d'];
+  let w=0,h=0,raf=0,previous=0,next=0,particles=[],rockets=[];
+  const random=(a,b)=>a+Math.random()*(b-a);
+  function fit(){
+    const rect=canvas.getBoundingClientRect();
+    w=Math.max(1,rect.width);h=Math.max(1,rect.height);
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function burst(x,y,color,scale=1){
+    const count=Math.round(random(25,41));
+    for(let i=0;i<count;i++){
+      const a=i*Math.PI*2/count+random(-.09,.09);
+      const v=random(30,95)*scale;
+      const life=random(1.05,1.8);
+      particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,color,life,maxLife:life,r:random(1.1,2.4)});
+    }
+    if(particles.length>240) particles.splice(0,particles.length-240);
+  }
+  function launch(){
+    const x=random(w*.12,w*.88),y=random(h*.18,h*.66);
+    const color=colors[Math.floor(Math.random()*colors.length)];
+    rockets.push({x,y:h+8,target:y,speed:Math.max(180,h*.6),color});
+  }
+  function draw(now){
+    raf=0;
+    if(document.hidden||!root.hasAttribute('data-school-finale')||reduced.matches)return;
+    const dt=previous?Math.min((now-previous)/1000,.05):0;
+    previous=now;
+    ctx.clearRect(0,0,w,h);
+    if(now>=next){launch();next=now+random(850,1650);}
+    rockets=rockets.filter(r=>{
+      r.y-=r.speed*dt;
+      if(r.y<=r.target){burst(r.x,r.target,r.color,Math.min(1.2,Math.max(.7,w/800)));return false;}
+      ctx.globalAlpha=.52;ctx.strokeStyle=r.color;ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x,r.y+13);ctx.stroke();return true;
+    });
+    particles=particles.filter(p=>{
+      p.life-=dt;if(p.life<=0)return false;
+      const ox=p.x,oy=p.y;
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      p.vx*=Math.exp(-1.15*dt);p.vy=p.vy*Math.exp(-1.15*dt)+22*dt;
+      ctx.globalAlpha=.75*(p.life/p.maxLife);ctx.strokeStyle=p.color;ctx.fillStyle=p.color;
+      ctx.lineWidth=p.r;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(ox-p.vx*.035,oy-p.vy*.035);ctx.lineTo(p.x,p.y);ctx.stroke();
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r*.7,0,Math.PI*2);ctx.fill();
+      return true;
+    });
+    ctx.globalAlpha=1;
+    raf=requestAnimationFrame(draw);
+  }
+  function stop(){
+    if(raf)cancelAnimationFrame(raf);
+    raf=0;previous=0;next=0;particles=[];rockets=[];
+    ctx.clearRect(0,0,w,h);
+  }
+  function sync(){
+    stop();
+    const enabled=root.hasAttribute('data-school-finale')&&!document.hidden&&!reduced.matches;
+    canvas.hidden=!enabled;
+    if(enabled){fit();burst(w*.72,h*.33,colors[0],.85);raf=requestAnimationFrame(draw);}
+  }
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-school-finale']});
+  window.addEventListener('resize',()=>{if(!canvas.hidden)fit();},{passive:true});
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pagehide',stop);
+  window.addEventListener('pageshow',sync);
+  if(reduced.addEventListener)reduced.addEventListener('change',sync);else reduced.addListener(sync);
+  sync();
 })();
 </script>
 
