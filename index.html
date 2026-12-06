@@ -690,6 +690,15 @@ body.move-mode .card{cursor:pointer}
 :root[data-valentine] #snowPage{z-index:1;pointer-events:none}
 :root[data-valentine] #snowHero{z-index:1;pointer-events:none}
 :root[data-valentine] .sync-header{z-index:20}
+/* Primavera: petali, farfalle e un fiore sul marchio, nessun cambio dei testi. */
+.spring-flower{display:none;pointer-events:none}
+:root[data-spring] body{min-height:100vh;min-height:100dvh;isolation:isolate}
+:root[data-spring] .hero{position:relative;isolation:isolate;overflow:hidden}
+:root[data-spring] .hero-copy{position:relative;z-index:2}
+:root[data-spring] #snowPage{z-index:1;pointer-events:none}
+:root[data-spring] .sync-header{z-index:20}
+:root[data-spring] .spring-flower{display:block;position:absolute;top:-14%;right:-10%;width:43%;height:auto;z-index:3;filter:drop-shadow(0 1px 1px #0003)}
+@media print{.spring-flower{display:none!important}}
 </style>
 </head>
 <body>
@@ -719,6 +728,18 @@ body.move-mode .card{cursor:pointer}
             </defs>
             <path d="M5 4Q19 2 32 10Q37 14 42 10Q55 2 69 4Q67 27 53 28Q45 28 37 21Q29 28 21 28Q7 27 5 4Z M11 12Q20 9 29 18Q20 24 14 18Q11 15 11 12Z M63 12Q54 9 45 18Q54 24 60 18Q63 15 63 12Z" fill="url(#harlequin-diamonds)" fill-rule="evenodd" stroke="#e4ab35" stroke-width="2.2" stroke-linejoin="round"/>
             <circle cx="5" cy="4" r="2" fill="#ffdb67"/><circle cx="69" cy="4" r="2" fill="#ffdb67"/>
+          </svg>
+          <svg class="spring-flower" viewBox="0 0 42 46" aria-hidden="true" focusable="false">
+            <path d="M22 22Q20 36 11 42Q22 37 26 24" fill="#489c61"/>
+            <path d="M21 34Q8 25 7 35Q13 41 21 34" fill="#61ad72"/>
+            <g stroke="#d56d97" stroke-width=".8" fill="#ffc5d9">
+              <ellipse cx="22" cy="10" rx="7" ry="9"/>
+              <ellipse cx="22" cy="10" rx="7" ry="9" transform="rotate(72 22 22)"/>
+              <ellipse cx="22" cy="10" rx="7" ry="9" transform="rotate(144 22 22)"/>
+              <ellipse cx="22" cy="10" rx="7" ry="9" transform="rotate(216 22 22)"/>
+              <ellipse cx="22" cy="10" rx="7" ry="9" transform="rotate(288 22 22)"/>
+            </g>
+            <circle cx="22" cy="22" r="6.2" fill="#ffd45b" stroke="#dba739" stroke-width="1"/>
           </svg></div>
         <div>
           <h1>MARITANINO</h1>
@@ -2739,6 +2760,44 @@ if ("serviceWorker" in navigator) {
     { effect: 'valentine', from: '02-14', to: '02-14' }
   ];
 
+  // Meeus, Astronomical Algorithms, 2a ed., cap. 27.
+  // JDE in TT, correzione periodica e stima Delta T. Uso previsto: data civile, 2000-2099.
+  const seasonTerms = [[485,324.96,1934.136],[203,337.23,32964.467],[199,342.08,20.186],[182,27.85,445267.112],[156,73.14,45036.886],[136,171.52,22518.443],[77,222.54,65928.934],[74,296.72,3034.906],[70,243.58,9037.513],[58,119.81,33718.147],[52,297.17,150.678],[50,21.02,2281.226],[45,247.54,29929.562],[44,325.15,31555.956],[29,60.93,4443.417],[18,155.12,67555.328],[17,288.79,4562.452],[16,198.04,62894.029],[14,199.76,31436.921],[12,95.39,14577.848],[12,287.11,31931.756],[12,320.81,34777.259],[9,227.73,1222.114],[8,15.45,16859.074]];
+  const seasonCache = new Map();
+  const italyDate = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'});
+  function seasonDay(year, june = false) {
+    const cacheKey = year + ':' + june;
+    if (seasonCache.has(cacheKey)) return seasonCache.get(cacheKey);
+    const y = (year-2000)/1000;
+    const coeff = june ? [2451716.56767,365241.62603,.00325,.00888,-.00030] : [2451623.80984,365242.37404,.05169,-.00411,-.00057];
+    const jde0 = coeff.reduce((sum,c,i)=>sum+c*y**i,0);
+    const t = (jde0-2451545)/36525;
+    const cos = degrees=>Math.cos(degrees*Math.PI/180);
+    const w=35999.373*t-2.47;
+    const s=seasonTerms.reduce((sum,[a,b,c])=>sum+a*cos(b+c*t),0);
+    const jde=jde0+0.00001*s/(1+.0334*cos(w)+.0007*cos(2*w));
+    const u=year-2000;
+    const dt=year<=2050?62.92+.32217*u+.005589*u*u:-20+32*((year-1820)/100)**2-.5628*(2150-year);
+    const instant = new Date((jde-2440587.5)*86400000-dt*1000);
+    const parts=Object.fromEntries(italyDate.formatToParts(instant).map(p=>[p.type,p.value]));
+    const day=parts.month+'-'+parts.day;
+    seasonCache.set(cacheKey,day);
+    return day;
+  }
+  // Meeus-Jones-Butcher: pronto per future ricorrenze pasquali.
+  function easterDate(year) {
+    const a=year%19,b=Math.floor(year/100),c=year%100,d=Math.floor(b/4),e=b%4;
+    const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30;
+    const i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+    const n=h+l-7*m+114;
+    return new Date(year,Math.floor(n/31)-1,n%31+1);
+  }
+  const schoolCalendar = {"2026-2027":{"firstDay":"2026-09-14","lastDay":"2027-06-10","summerEnd":"2027-08-31","source":"https://www.regione.piemonte.it/web/temi/istruzione-formazione-lavoro/istruzione/calendario-scolastico-2026-2027"}};
+  function lastSchoolDay(year) {
+    const day=schoolCalendar[(year-1)+'-'+year]?.lastDay;
+    return typeof day==='string' && new RegExp('^'+year+'-06-[0-3][0-9]$').test(day) ? day.slice(5) : null;
+  }
+
   function effectForDate(date) {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
@@ -2746,7 +2805,12 @@ if ("serviceWorker" in navigator) {
     const range = seasonalRanges.find(({ from, to }) => (
       from <= to ? from <= key && key <= to : key >= from || key <= to
     ));
-    return range?.effect;
+    if (range) return range.effect;
+    const year=date.getFullYear();
+    const schoolEnd=lastSchoolDay(year);
+    const springEnd=schoolEnd ? key<=schoolEnd : key<seasonDay(year,true);
+    if (key>=seasonDay(year) && springEnd) return 'spring';
+    return undefined;
   }
 
   const root = document.documentElement;
@@ -2763,6 +2827,9 @@ if ("serviceWorker" in navigator) {
   let active = false;
   let carnival = false;
   let valentine = false;
+  let spring = false;
+  const petalColors=["#eaa3bd","#f8c7d7","#df86a5","#fff2ee","#f4b4a1"];
+  const butterflyColors=["#eab34e","#a98cdd","#75afd8","#e789a8"];
   const heartColors = ["#db2858","#ed587b","#f18da5","#c21e45","#f29a83"];
   const heroTitle = document.getElementById("seasonalHeroTitle");
   const normalHeroTitle = heroTitle.textContent;
@@ -2794,6 +2861,20 @@ if ("serviceWorker" in navigator) {
     scene.context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     const area = width * height;
+    if (spring) {
+      const count=Math.max(42,Math.min(135,Math.round(area/7700)));
+      const butterflies=Math.max(3,Math.min(8,Math.round(area/160000)));
+      scene.flakes=Array.from({length:count+butterflies},(_,index)=>{
+        const butterfly=index>=count;
+        return {butterfly,x:between(0,width+60),y:between(0,height+24),
+          radius:butterfly?between(5.5,8):between(3,6.1),
+          color:butterfly?butterflyColors[index%butterflyColors.length]:petalColors[index%petalColors.length],
+          alpha:between(.63,.91),speed:butterfly?between(9,19):between(13,30),
+          phase:between(0,fullTurn),sway:butterfly?between(22,46):between(10,25),
+          pulse:between(.45,1.15),spin:between(-.55,.55)};
+      });
+      return;
+    }
     if (valentine) {
       const heartCount = isBanner
         ? Math.max(12, Math.min(42, Math.round(area / 3900)))
@@ -2859,12 +2940,39 @@ if ("serviceWorker" in navigator) {
     for (const flake of scene.flakes) {
       const x = (flake.x + seconds * 2) % (width + 60) - 30
         + flake.sway * Math.sin(flake.phase + seconds * flake.pulse);
-      const travel = flake.y + seconds * flake.speed * (valentine ? -1 : 1);
+      const travel = flake.y + seconds * flake.speed * (valentine || (spring && flake.butterfly) ? -1 : 1);
       const span = height + 24;
       const y = ((travel % span) + span) % span - 12;
       const strength = isBanner ? Math.max(.18, Math.min(1, .18 + (x - copyEdge + 30) / 85)) : 1;
       ctx.globalAlpha = flake.alpha * strength;
-      if (valentine) {
+      if (spring) {
+        const r=flake.radius;
+        ctx.save();
+        ctx.globalAlpha=flake.alpha*(flake.butterfly?.85:.78);
+        ctx.translate(x,y+(flake.butterfly?8*Math.sin(seconds*1.6+flake.phase):0));
+        ctx.fillStyle=flake.color;
+        if (flake.butterfly) {
+          ctx.rotate(.35*Math.sin(seconds*.9+flake.phase));
+          const flap=.32+.68*Math.abs(Math.sin(seconds*6+flake.phase));
+          for (const side of [-1,1]) {
+            ctx.save();ctx.scale(side*flap,1);
+            ctx.beginPath();ctx.moveTo(0,0);
+            ctx.bezierCurveTo(r*.4,-r*1.35,r*1.6,-r*1.15,r*1.08,-r*.15);
+            ctx.bezierCurveTo(r*1.3,r*.75,r*.46,r*.99,0,0);ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle='#59465c';ctx.beginPath();ctx.ellipse(0,0,r*.12,r*.63,0,0,fullTurn);ctx.fill();
+        } else {
+          ctx.rotate(flake.phase+seconds*flake.spin);
+          ctx.scale(.63+.37*Math.abs(Math.sin(seconds*.9+flake.phase)),1);
+          ctx.beginPath();ctx.moveTo(0,r);
+          ctx.bezierCurveTo(-r*.9,r*.15,-r*.95,-r*.8,-r*.2,-r);
+          ctx.quadraticCurveTo(0,-r*.7,r*.25,-r);
+          ctx.bezierCurveTo(r*.95,-r*.6,r*.73,r*.4,0,r);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (valentine) {
         const r = flake.radius;
         ctx.save();
         ctx.globalAlpha = flake.alpha * (isBanner ? .38 : .74);
@@ -2912,7 +3020,7 @@ if ("serviceWorker" in navigator) {
     if (!active || document.hidden) return;
     if (sizesChanged) {
       measure(page, false);
-      if (!valentine) measure(banner, true);
+      if (!valentine && !spring) measure(banner, true);
       copyEdge = copy.getBoundingClientRect().right - hero.getBoundingClientRect().left;
       ink = getComputedStyle(root).getPropertyValue('--snow-color').trim();
       sizesChanged = false;
@@ -2926,7 +3034,7 @@ if ("serviceWorker" in navigator) {
       previousFrame = now;
     }
     paint(page, false);
-    if (!valentine) paint(banner, true);
+    if (!valentine && !spring) paint(banner, true);
     if (!quiet?.matches) frame = requestAnimationFrame(render);
   }
 
@@ -2952,19 +3060,22 @@ if ("serviceWorker" in navigator) {
     root.toggleAttribute('data-christmas', effect === 'christmas');
     const nextCarnival = effect === 'carnival';
     const nextValentine = effect === 'valentine';
-    if (nextCarnival !== carnival || nextValentine !== valentine) {
+    const nextSpring = effect === 'spring';
+    if (nextCarnival !== carnival || nextValentine !== valentine || nextSpring !== spring) {
       page.width = banner.width = 0;
       seconds = 0;
     }
     carnival = nextCarnival;
     valentine = nextValentine;
+    spring = nextSpring;
+    root.toggleAttribute('data-spring', spring);
     root.toggleAttribute('data-carnival', carnival);
     root.toggleAttribute('data-valentine', valentine);
     heroTitle.textContent = carnival && now.getMonth() === 0 && now.getDate() === 7
       ? 'Welcome back, MARITANINO!' : normalHeroTitle;
-    active = (winter || carnival || valentine) && !!page.context && !!banner.context;
+    active = (winter || carnival || valentine || spring) && !!page.context && !!banner.context;
     page.canvas.hidden = !active;
-    banner.canvas.hidden = !active || valentine;
+    banner.canvas.hidden = !active || valentine || spring;
     refreshDrawing();
   }
 
@@ -2983,6 +3094,17 @@ if ("serviceWorker" in navigator) {
     previousFrame = 0;
   });
   refreshDate();
+  // Configurazione locale, utilizzabile anche offline grazie al service worker.
+  fetch('./calendario-scolastico.json').then(r=>{
+    if(!r.ok) throw new Error('Calendario non disponibile');
+    return r.json();
+  }).then(data=>{
+    if(!data || !data.schoolYears || typeof data.schoolYears!=='object') return;
+    for(const [key,value] of Object.entries(data.schoolYears)){
+      if(/^\d{4}-\d{4}$/.test(key) && value && typeof value==='object') schoolCalendar[key]=value;
+    }
+    refreshDate();
+  }).catch(()=>{});
 })();
 </script>
 

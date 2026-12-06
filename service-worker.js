@@ -1,10 +1,11 @@
-const CACHE_NAME = "maritanino-shell-v21-san-valentino";
+const CACHE_NAME = "maritanino-shell-v22-primavera";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./natale-animato.svg",
+  "./calendario-scolastico.json",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -30,6 +31,24 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Il calendario puo essere aggiornato indipendentemente dal codice.
+  if (url.pathname === new URL("./calendario-scolastico.json", self.registration.scope).pathname) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request, { cache: "no-cache" });
+        if (!response.ok) throw new Error("Calendario non disponibile");
+        await cache.put("./calendario-scolastico.json", response.clone());
+        return response;
+      } catch (error) {
+        const cached = await cache.match("./calendario-scolastico.json");
+        if (cached) return cached;
+        throw error;
+      }
+    })());
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(
