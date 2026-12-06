@@ -1,9 +1,10 @@
-const CACHE_NAME = "maritanino-shell-v26-primo-settembre";
+const CACHE_NAME = "maritanino-shell-v27-simulatore";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./simulatore.html",
   "./natale-animato.svg",
   "./estate-animata.svg",
   "./calendario-scolastico.json",
@@ -48,6 +49,17 @@ self.addEventListener("fetch", event => {
         throw error;
       }
     })());
+    return;
+  }
+
+  // Le anteprime non devono mai sostituire la home nella cache offline.
+  if (request.mode === "navigate" &&
+      url.pathname !== new URL("./", self.registration.scope).pathname &&
+      url.pathname !== new URL("./index.html", self.registration.scope).pathname) {
+    event.respondWith(fetch(request).catch(async () => {
+      const cache = await caches.open(CACHE_NAME);
+      return (await cache.match(request, { ignoreSearch: true })) || Response.error();
+    }));
     return;
   }
 
