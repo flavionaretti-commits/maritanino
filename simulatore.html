@@ -28,6 +28,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .help{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:7px;font-size:11px;color:#617486}
 #status{min-width:0}#jump{max-width:220px}
 @media(max-width:600px){header{gap:7px;padding:7px 9px}.heading small{font-size:10px}.options{width:100%;justify-content:space-between}.options button,.options select{font-size:12px;padding:5px 7px}.controls{padding:7px 8px max(7px,env(safe-area-inset-bottom))}.date-row{gap:5px}.date-main{min-width:100%}.nav{flex:1}#jump{max-width:140px}.nav input{padding:4px 5px}#slider{margin:6px 0 2px}.help{font-size:10px}}
+
+/* Giorno/notte del simulatore, indipendente dalle preferenze della vera app. */
+:root{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="dark"] body{background:#15191f;color:#f3f4f6}
+:root[data-theme="dark"] header{background:#101820;border-bottom:1px solid #39424e}
+:root[data-theme="dark"] .controls{background:#20262e;border-color:#39424e;box-shadow:0 -4px 20px #0004}
+:root[data-theme="dark"] button,:root[data-theme="dark"] select,:root[data-theme="dark"] .nav input{background:#29323d;color:#f3f4f6;border-color:#485565}
+:root[data-theme="dark"] #frame{background:#15191f;border-color:#39424e}
+:root[data-theme="dark"] #effect,:root[data-theme="dark"] .help,:root[data-theme="dark"] .months button{color:#bac6d2}
+:root[data-theme="dark"] .months button{background:transparent}
+:root[data-theme="dark"] .months button:hover{background:#3a281c;color:#ff9b50}
+:root[data-theme="dark"] #slider{accent-color:#f08a3c}
 </style></head>
 <body>
 <header><div class="mark">M</div><div class="heading"><strong>MARITANINO · Simulatore</strong><small>Anteprima stagionale · nessun dato scolastico reale</small></div>
@@ -44,6 +57,7 @@ const $=id=>document.getElementById(id);
 const frame=$('frame'),slider=$('slider');
 const dayMs=86400000;
 let year=2027,day=0,dark=false,source=SNAPSHOT,requestId=0;
+try{dark=localStorage.getItem("maritanino-simulator-theme")==="dark";}catch(e){}
 const dateFormat=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const monthNames=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const labels={'winter':'Nevicata invernale','christmas':'Natale animato','carnival':'Carnevale','valentine':'San Valentino','spring':'Primavera','school-finale':'Ultimo giorno di scuola','summer':'Estate','school-start':'Primo settembre'};
@@ -89,7 +103,17 @@ slider.oninput=()=>setDay(year,Number(slider.value));$('prev').onclick=()=>setDa
 $('date').onchange=e=>pickDate(e.target.value);
 $('year').onchange=e=>{const y=Number(e.target.value);if(Number.isInteger(y)&&y>=2000&&y<=2099){const d=dateAt(year,day);setDay(y,Math.min(daysIn(y)-1,dayOf(y,d.getUTCMonth()+1,d.getUTCDate())));}else update();};
 $('jump').onchange=e=>{if(e.target.value)pickDate(e.target.value);};
-$('theme').onclick=()=>{dark=!dark;$('theme').textContent=dark?'🌙 Notte':'☀️ Giorno';$('theme').setAttribute('aria-pressed',String(dark));update();};
+function applySimulatorTheme(){
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ $('theme').textContent=dark?'🌙 Notte':'☀️ Giorno';
+ $('theme').title=dark?'Passa alla modalità Giorno':'Passa alla modalità Notte';
+ $('theme').setAttribute('aria-pressed',String(dark));
+ $('theme').setAttribute('aria-label',$('theme').title);
+ try{localStorage.setItem('maritanino-simulator-theme',dark?'dark':'light');}catch(e){}
+ update();
+}
+function toggleSimulatorTheme(){dark=!dark;applySimulatorTheme();}
+$('theme').onclick=toggleSimulatorTheme;
 $('device').onchange=e=>{frame.dataset.size=e.target.value;};
 const json=x=>JSON.stringify(x).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 function extract(a){
@@ -117,11 +141,30 @@ function makeFrame(data){
  let css=data.style,body=data.body;
  for(const [name,uri] of Object.entries(assets)){css=css.split('./'+name).join(uri);body=body.split('./'+name).join(uri);}
  // La sincronizzazione è solo illustrativa: home già pronta, nessuna richiesta reale.
- body=body.replace('class="sync-status syncing"','class="sync-status ready"').replace('aria-label="Sincronizzazione documenti in corso"','aria-label="Sincronizzazione completata (simulazione)"').replace('title="Sincronizzazione documenti in corso"','title="Sincronizzazione completata (simulazione)"').replace('aria-busy="true"','aria-busy="false"').replace('id="syncNotice"','id="syncNotice" hidden').replace('<div class="app">','<div class="app" inert>');
+ body=body.replace('class="sync-status syncing"','class="sync-status ready"').replace('aria-label="Sincronizzazione documenti in corso"','aria-label="Sincronizzazione completata (simulazione)"').replace('title="Sincronizzazione documenti in corso"','title="Sincronizzazione completata (simulazione)"').replace('aria-busy="true"','aria-busy="false"').replace('id="syncNotice"','id="syncNotice" hidden').replace('<div class="app">','<div class="app" data-preview-only>');
  const pre='window.__previewCalendar='+json(data.calendar)+';window.__previewDate=new Date('+json(currentISO()+'T12:00:00')+');document.documentElement.dataset.theme='+json(dark?'dark':'light')+';';
  const bridge=`
  const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  let sentYear=null;
+ // Home non operativa: solo il comando giorno/notte è utilizzabile.
+ const previewApp=document.querySelector('[data-preview-only]');
+ if(previewApp){
+   for(const child of previewApp.children)if(!child.matches('.sync-header'))child.inert=true;
+   for(const control of previewApp.querySelectorAll('.sync-header button,.sync-header a,.sync-header input,.sync-header select')){
+     if(control.id!=='themeBtn')control.inert=true;
+   }
+ }
+ const previewTheme=document.getElementById('themeBtn');
+ function syncPreviewTheme(){
+   const dark=document.documentElement.dataset.theme==='dark';
+   if(previewTheme){
+     previewTheme.textContent=dark?'☀️':'🌙';
+     previewTheme.title=dark?'Passa alla modalità Giorno':'Passa alla modalità Notte';
+     previewTheme.setAttribute('aria-label',previewTheme.title);
+   }
+ }
+ if(previewTheme)previewTheme.addEventListener('click',()=>parent.postMessage({type:'maritanino-preview-toggle-theme'},'*'));
+ syncPreviewTheme();
  function tellParent(){
   const root=document.documentElement;
   const effects=['winter','christmas','carnival','valentine','spring','school-finale','summer','school-start'];
@@ -146,7 +189,7 @@ function makeFrame(data){
   if(e.source!==parent||e.data?.type!=='maritanino-preview-update'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(e.data.date))return;
   window.__previewDate=new Date(e.data.date+'T12:00:00');
   document.documentElement.dataset.theme=e.data.theme==='dark'?'dark':'light';
-  const theme=document.getElementById('themeBtn');if(theme)theme.textContent=e.data.theme==='dark'?'☀️':'🌙';
+  syncPreviewTheme();
   document.dispatchEvent(new Event('maritanino-preview-date'));tellParent();
  });
  setTimeout(tellParent,80);
@@ -164,6 +207,7 @@ frame.addEventListener('load',update);
 addEventListener('message',e=>{
  if(e.source!==frame.contentWindow)return;
  const d=e.data;
+ if(d?.type==='maritanino-preview-toggle-theme'){toggleSimulatorTheme();return;}
  if(d?.type==='maritanino-preview-state'&&d.date===currentISO()){
    const name=labels[d.effect]||'Grafica normale';
    $('effect').textContent=name+(d.title&&d.title!=='Tutta la Maritano in un posto solo.'?' · '+d.title:'');
@@ -181,6 +225,6 @@ async function reload(){
   if(token===requestId)show(data,'Grafica dalla repository');
  }catch(e){if(token===requestId){show(SNAPSHOT,'Copia integrata · aggiornamento non disponibile');}}
 }
-$('reload').onclick=reload;show(SNAPSHOT,'Copia integrata');reload();
+$('reload').onclick=reload;applySimulatorTheme();show(SNAPSHOT,'Copia integrata');reload();
 
 </script></body></html>
