@@ -837,9 +837,30 @@ body.move-mode .card{cursor:pointer}
 :root[data-valentine] .logo::after{display:none;animation:none}
 :root[data-valentine] .valentine-logo{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;filter:drop-shadow(0 2px 3px #8f183b35)}
 :root[data-valentine] .logo-letter{position:relative;z-index:1;transform:translateY(-5%)}
+
+/* 25 dicembre: stella dorata e raggi diffusi, decorazione non interattiva. */
+.christmas-star-light,.befana-logo{display:none;pointer-events:none}
+:root[data-christmas-day] .christmas-star-light{display:block;position:fixed;inset:0;z-index:21;pointer-events:none;overflow:hidden}
+.christmas-star-rays{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 1%,rgba(255,235,153,.48),rgba(255,200,75,.14) 38%,rgba(255,205,98,.035) 80%),conic-gradient(from 7deg at 50% 0%,transparent 0deg,transparent 111deg,rgba(255,213,101,.12) 118deg,transparent 124deg,transparent 139deg,rgba(255,215,119,.14) 150deg,transparent 159deg,transparent 178deg,rgba(255,218,122,.14) 186deg,transparent 196deg,transparent 210deg,rgba(255,213,101,.12) 220deg,transparent 228deg,transparent 360deg);animation:dec25Radiance 5s ease-in-out infinite}
+.christmas-star{position:absolute;top:-11px;left:50%;width:clamp(86px,11vw,142px);height:auto;transform:translateX(-50%);filter:drop-shadow(0 0 12px #fff3a7) drop-shadow(0 0 23px #ffcd4c);animation:dec25Radiance 5s ease-in-out infinite}
+@keyframes dec25Radiance{0%,100%{opacity:.79}50%{opacity:1}}
+:root[data-theme="dark"][data-christmas-day] .christmas-star-rays{mix-blend-mode:screen;opacity:.8}
+:root[data-epiphany] .santa-hat{display:none!important}
+:root[data-epiphany] .befana-logo{display:block;position:absolute;z-index:3;top:-39%;left:-17%;width:130%;height:auto;color:#29232e;filter:drop-shadow(0 1px 2px #f4d18c70)}
+:root[data-theme="dark"][data-epiphany] .befana-logo{color:#18141b;filter:drop-shadow(0 0 2px #ffd787)}
+/* Estate: inquadra contemporaneamente cielo, onde e battigia. */
+:root[data-summer] .summer-art{object-fit:fill;object-position:center;mask-image:linear-gradient(90deg,transparent 0%,black 36%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,black 36%)}
+:root[data-summer] .hero::after{background:linear-gradient(90deg,var(--season-left) 0%,color-mix(in srgb,var(--season-left) 93%,transparent) 30%,var(--season-veil) 53%,transparent 78%)}
+@media(max-width:520px){:root[data-summer] .summer-art{mask-image:none;-webkit-mask-image:none}:root[data-summer] .hero::after{background:linear-gradient(90deg,var(--season-left) 0%,color-mix(in srgb,var(--season-left) 90%,transparent) 37%,var(--season-veil) 58%,transparent 86%)}}
+@media(prefers-reduced-motion:reduce){.christmas-star,.christmas-star-rays{animation:none!important}}
+@media print{.christmas-star-light,.befana-logo,.summer-art{display:none!important}}
+
 </style>
 </head>
 <body>
+<div class="christmas-star-light" aria-hidden="true"><div class="christmas-star-rays"></div>
+<svg class="christmas-star" viewBox="0 0 160 160" focusable="false"><defs><radialGradient id="dec25Halo"><stop stop-color="#fffef0" stop-opacity=".98"/><stop offset=".18" stop-color="#fff1a7" stop-opacity=".8"/><stop offset=".48" stop-color="#ffcf56" stop-opacity=".32"/><stop offset="1" stop-color="#ffc84b" stop-opacity="0"/></radialGradient><linearGradient id="dec25Gold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#fff7c0"/><stop offset="1" stop-color="#ffc84b"/></linearGradient></defs>
+<circle cx="80" cy="80" r="79" fill="url(#dec25Halo)"/><path d="M37 37L80 69 123 37 91 80 123 123 80 91 37 123 69 80Z" fill="#ffefb0" opacity=".8"/><path d="M80 5L88 67 149 80 88 90 80 155 70 90 11 80 70 67Z" fill="url(#dec25Gold)"/><circle cx="80" cy="80" r="9" fill="#fffff8"/></svg></div>
 <canvas id="snowPage" aria-hidden="true" hidden></canvas>
 <canvas id="schoolFireworks" aria-hidden="true" hidden></canvas>
 <div class="app">
@@ -855,6 +876,11 @@ body.move-mode .card{cursor:pointer}
               <circle cx="53" cy="24" r="6" fill="#fffdf8" stroke="#e0e5e9" stroke-width="1"/>
             </g>
           </svg>
+          <svg class="befana-logo" viewBox="0 0 110 64" aria-hidden="true" focusable="false">
+<g fill="currentColor" stroke="#f4d18c" stroke-width=".65" stroke-linejoin="round" stroke-linecap="round">
+<path d="M5 51Q18 49 32 42L35 47Q19 60 3 62L11 56 1 57Z"/><path d="M27 47L102 25" stroke="currentColor" stroke-width="4" fill="none"/>
+<path d="M49 22Q43 30 33 34L22 44Q42 47 53 39L61 43 70 35Q66 27 60 23Z"/><path d="M53 29Q69 32 77 30L80 33Q66 38 55 35Z"/><path d="M62 36L74 43 87 41 87 45 73 49 61 43Z"/>
+<path d="M57 16Q59 7 70 10L78 15 78 19 85 23 77 25Q77 29 69 27L64 25 58 28Z"/><path d="M49 18Q59 15 66 8L67 2 77 10 82 13 92 14Q80 21 68 19Z"/><path d="M42 25Q34 16 24 20L34 27 22 32Q39 34 47 29Z"/></g><path d="M17 53l10 -5M13 57l13 -7" stroke="#c89d60" stroke-width="1" fill="none"/></svg>
           <svg class="harLequin-mask" viewBox="0 0 74 34" aria-hidden="true" focusable="false">
             <defs>
               <pattern id="harlequin-diamonds" width="24" height="32" patternUnits="userSpaceOnUse">
@@ -976,7 +1002,79 @@ body.move-mode .card{cursor:pointer}
       <p>Strumenti, organizzazione, servizi istituzionali, materiali e risorse del plesso, raccolti in una Home unica e facile da consultare.</p>
     </div>
     <img class="christmas-art" alt="" aria-hidden="true" width="1000" height="563" src="./natale-animato.svg">
-    <img class="summer-art" alt="" aria-hidden="true" width="1000" height="480" src="./estate-animata.svg">
+    <svg class="summer-art" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" preserveAspectRatio="none" width="1000" height="480">
+<defs>
+ <linearGradient id="summer-sky" x2="0" y2="1"><stop stop-color="#6ac4ed"/><stop offset="1" stop-color="#e6f8f6"/></linearGradient>
+ <linearGradient id="summer-sea" x2="0" y2="1"><stop stop-color="#2695b5"/><stop offset=".48" stop-color="#24b9b8"/><stop offset="1" stop-color="#75dfcf"/></linearGradient>
+ <radialGradient id="summer-sun"><stop stop-color="#fff5c3"/><stop offset=".65" stop-color="#ffedac" stop-opacity=".85"/><stop offset="1" stop-color="#ffedac" stop-opacity="0"/></radialGradient>
+ <linearGradient id="summer-sand" x2="0" y2="1"><stop stop-color="#f8e7c1"/><stop offset="1" stop-color="#efcd92"/></linearGradient>
+ <linearGradient id="summer-sail" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d6e9ed"/></linearGradient>
+ <clipPath id="summer-frame"><rect width="1000" height="480"/></clipPath>
+ <clipPath id="summer-water"><rect y="218" width="1000" height="262"/></clipPath>
+ <path id="summer-ripple" d="M-200 0Q-150 -13 -100 0T0 0T100 0T200 0T300 0T400 0T500 0T600 0T700 0T800 0T900 0T1000 0T1100 0T1200 0T1300 0" fill="none"/>
+ <path id="summer-swell" d="M-240 0Q-180 -18 -120 0T0 0T120 0T240 0T360 0T480 0T600 0T720 0T840 0T960 0T1080 0T1200 0T1320 0V200H-240Z"/>
+</defs>
+<style>
+ .summer-drift-a{animation:summer-driftA 4.8s linear infinite}
+ .summer-drift-b{animation:summer-driftB 6.2s linear infinite}
+ .summer-drift-c{animation:summer-driftC 4.5s linear infinite}
+ .summer-shore{animation:summer-shore 3.8s ease-in-out infinite}
+ .summer-glimmer{animation:summer-glimmer 4.5s ease-in-out infinite}
+ .summer-boat{animation:summer-bob 4.8s ease-in-out infinite;transform-origin:728px 228px}
+ .summer-gull-flight{animation:summer-flight 8s ease-in-out infinite;transform:translate(740px,113px)}
+ .summer-gull-bob{animation:summer-birdBob 3s ease-in-out infinite}
+ .summer-wing-left,.summer-wing-right{transform-origin:0 0;animation:summer-flap 1.65s ease-in-out infinite}
+ .summer-wing-right{animation-delay:-.04s}
+ @keyframes summer-driftA{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+ @keyframes summer-driftB{from{transform:translateX(-200px)}to{transform:translateX(0)}}
+ @keyframes summer-driftC{from{transform:translateX(0)}to{transform:translateX(-240px)}}
+ @keyframes summer-shore{0%,100%{transform:translateY(-13px)}50%{transform:translateY(15px)}}
+ @keyframes summer-glimmer{0%,100%{opacity:.42}50%{opacity:.9}}
+ @keyframes summer-bob{0%,100%{transform:translateY(-1px) rotate(-1.3deg)}50%{transform:translateY(3px) rotate(1.3deg)}}
+ @keyframes summer-flight{0%,100%{transform:translate(680px,119px)}32%{transform:translate(857px,81px)}55%{transform:translate(881px,100px)}78%{transform:translate(745px,143px)}}
+ @keyframes summer-birdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+ @keyframes summer-flap{0%,42%,100%{transform:scaleY(1)}17%{transform:scaleY(-.65)}30%{transform:scaleY(.5)}}
+ @media(prefers-reduced-motion:reduce){.summer-drift-a,.summer-drift-b,.summer-drift-c,.summer-shore,.summer-glimmer,.summer-boat,.summer-gull-flight,.summer-gull-bob,.summer-wing-left,.summer-wing-right{animation:none!important}.summer-gull-flight{transform:translate(760px,105px)}}
+</style>
+<g clip-path="url(#summer-frame)">
+<rect width="1000" height="480" fill="url(#summer-sky)"/>
+<circle cx="839" cy="82" r="85" fill="url(#summer-sun)"/><circle cx="839" cy="82" r="34" fill="#fff1b1"/>
+<g fill="#fff" opacity=".66">
+ <path d="M45 75Q75 53 104 70Q121 38 160 55Q189 55 197 76Q232 66 247 83Q245 92 225 93H57Q34 92 45 75Z"/>
+ <path d="M540 46Q568 29 593 42Q615 23 641 42Q673 39 689 55H545Q531 53 540 46Z"/>
+</g>
+<path d="M0 217L0 187Q57 170 107 195Q152 166 214 197Q242 192 286 218Z" fill="#8bbec1" opacity=".58"/>
+<path d="M0 218V200Q73 194 122 210Q177 198 220 218Z" fill="#48999e" opacity=".65"/>
+<rect y="218" width="1000" height="262" fill="url(#summer-sea)"/>
+<g clip-path="url(#summer-water)">
+ <g class="summer-drift-a" stroke="#d9ffff" opacity=".79" stroke-width="4"><use href="#summer-ripple" y="233"/><use href="#summer-ripple" y="255" x="48"/><use href="#summer-ripple" y="285" x="-35"/></g>
+ <g class="summer-glimmer" fill="#fff5c9" opacity=".65">
+  <path d="M803 230h63l-9 2h-52zM787 244h91l-19 2h-56zM762 261h125l-22 3h-83zM735 283h169l-28 3H750zM720 312h205l-22 3H743z"/>
+ </g>
+ <g class="summer-drift-c"><use href="#summer-swell" y="322" fill="#b9f1e5" opacity=".34"/><use href="#summer-swell" y="378" x="60" fill="#b9f1e5" opacity=".39"/></g>
+ <g class="summer-drift-b" stroke="#e5fffa" stroke-width="5.2" opacity=".88"><use href="#summer-ripple" y="309"/><use href="#summer-ripple" y="356" x="30"/><use href="#summer-ripple" y="404" x="-28"/></g>
+</g>
+<g class="summer-boat">
+ <path d="M728 178V229" stroke="#526d7c" stroke-width="1.6"/>
+ <path d="M725 181L725 223H696Z" fill="url(#summer-sail)" stroke="#d2e6e9" stroke-width=".7"/>
+ <path d="M731 189V223H750Z" fill="#fff4cc"/>
+ <path d="M691 228Q723 232 756 228L747 236H702Z" fill="#d9784e"/>
+ <path d="M688 239Q720 241 763 238" fill="none" stroke="#e7fffb" opacity=".65"/>
+</g>
+<g class="summer-shore">
+ <path d="M-30 435Q144 402 293 424T594 437T889 421Q956 412 1030 420V500H-30Z" fill="#d8f6e8" opacity=".84"/>
+ <path d="M-30 446Q144 413 293 435T594 448T889 432Q956 423 1030 431V500H-30Z" fill="url(#summer-sand)"/>
+ <path d="M-30 441Q144 408 293 430T594 443T889 427Q956 418 1030 426" fill="none" stroke="#fffdf2" stroke-width="4" opacity=".95"/>
+</g>
+<g class="summer-gull-flight"><g class="summer-gull-bob">
+ <g transform="scale(1.36)">
+  <g class="summer-wing-left"><path d="M-2 2C-15 -8 -35 -27 -59 -22Q-42 -12 -30 0Q-13 9 -2 5Z" fill="#fdfcf8" stroke="#637989" stroke-width="1.6"/><path d="M-59 -22Q-48 -20 -42 -16L-34 -8Q-49 -13 -59 -22Z" fill="#46525b"/></g>
+  <g class="summer-wing-right"><path d="M3 2C13 -9 36 -26 58 -20Q43 -10 28 1Q15 9 3 5Z" fill="#fdfcf8" stroke="#637989" stroke-width="1.6"/><path d="M58 -20Q48 -20 40 -14L33 -7Q49 -11 58 -20Z" fill="#46525b"/></g>
+  <path d="M-15 5L-24 13L-7 11Q10 10 16 4Q13 -2 3 -2Z" fill="#e8eef0" stroke="#82929c" stroke-width=".55"/>
+  <ellipse cx="13" cy="1" rx="6" ry="5" fill="#fffdf8"/><path d="M18 0L25 2L18 4Z" fill="#e8b542"/><circle cx="15" cy="0" r=".9" fill="#263743"/>
+ </g>
+</g></g>
+</g></svg>
   </section>
 
   <div class="global-doc-alert" id="globalDocAlert" role="status" aria-live="polite" hidden>
@@ -3274,6 +3372,8 @@ if ("serviceWorker" in navigator) {
     const winter = effect === 'snow';
     root.toggleAttribute('data-winter', winter);
     root.toggleAttribute('data-christmas', effect === 'christmas');
+    root.toggleAttribute('data-christmas-day', now.getMonth() === 11 && now.getDate() === 25);
+    root.toggleAttribute('data-epiphany', now.getMonth() === 0 && now.getDate() === 6);
     root.toggleAttribute('data-summer', effect === 'summer');
     root.toggleAttribute('data-school-finale', effect === 'school-finale');
     const nextCarnival = effect === 'carnival';

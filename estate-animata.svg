@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480" role="img" aria-label="Mare turchese con onde in movimento e un gabbiano in volo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" preserveAspectRatio="none" width="1000" height="480" role="img" aria-label="Mare turchese con onde in movimento e un gabbiano in volo">
 <defs>
  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6ac4ed"/><stop offset="1" stop-color="#e6f8f6"/></linearGradient>
  <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#2695b5"/><stop offset=".48" stop-color="#24b9b8"/><stop offset="1" stop-color="#75dfcf"/></linearGradient>
@@ -11,26 +11,26 @@
  <path id="swell" d="M-240 0Q-180 -18 -120 0T0 0T120 0T240 0T360 0T480 0T600 0T720 0T840 0T960 0T1080 0T1200 0T1320 0V200H-240Z"/>
 </defs>
 <style>
- .drift-a{animation:driftA 10s linear infinite}
- .drift-b{animation:driftB 14s linear infinite}
- .drift-c{animation:driftC 8s linear infinite}
- .shore{animation:shore 5s ease-in-out infinite}
+ .drift-a{animation:driftA 4.8s linear infinite}
+ .drift-b{animation:driftB 6.2s linear infinite}
+ .drift-c{animation:driftC 4.5s linear infinite}
+ .shore{animation:shore 3.8s ease-in-out infinite}
  .glimmer{animation:glimmer 4.5s ease-in-out infinite}
  .boat{animation:bob 4.8s ease-in-out infinite;transform-origin:728px 228px}
- .gull-flight{animation:flight 20s linear infinite}
+ .gull-flight{animation:flight 8s ease-in-out infinite;transform:translate(740px,113px)}
  .gull-bob{animation:birdBob 3s ease-in-out infinite}
  .wing-left,.wing-right{transform-origin:0 0;animation:flap 1.65s ease-in-out infinite}
  .wing-right{animation-delay:-.04s}
  @keyframes driftA{from{transform:translateX(0)}to{transform:translateX(-200px)}}
  @keyframes driftB{from{transform:translateX(-200px)}to{transform:translateX(0)}}
  @keyframes driftC{from{transform:translateX(0)}to{transform:translateX(-240px)}}
- @keyframes shore{0%,100%{transform:translateY(-3px)}50%{transform:translateY(7px)}}
+ @keyframes shore{0%,100%{transform:translateY(-13px)}50%{transform:translateY(15px)}}
  @keyframes glimmer{0%,100%{opacity:.42}50%{opacity:.9}}
  @keyframes bob{0%,100%{transform:translateY(-1px) rotate(-1.3deg)}50%{transform:translateY(3px) rotate(1.3deg)}}
- @keyframes flight{0%{transform:translate(-85px,100px)}30%{transform:translate(250px,73px)}65%{transform:translate(630px,112px)}100%{transform:translate(1090px,63px)}}
+ @keyframes flight{0%,100%{transform:translate(680px,119px)}32%{transform:translate(857px,81px)}55%{transform:translate(881px,100px)}78%{transform:translate(745px,143px)}}
  @keyframes birdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
  @keyframes flap{0%,42%,100%{transform:scaleY(1)}17%{transform:scaleY(-.65)}30%{transform:scaleY(.5)}}
- @media(prefers-reduced-motion:reduce){.drift-a,.drift-b,.drift-c,.shore,.glimmer,.boat,.gull-flight,.gull-bob,.wing-left,.wing-right{animation:none!important}.gull-flight{transform:translate(520px,93px)}}
+ @media(prefers-reduced-motion:reduce){.drift-a,.drift-b,.drift-c,.shore,.glimmer,.boat,.gull-flight,.gull-bob,.wing-left,.wing-right{animation:none!important}.gull-flight{transform:translate(760px,105px)}}
 </style>
 <g clip-path="url(#frame)">
 <rect width="1000" height="480" fill="url(#sky)"/>
@@ -43,12 +43,12 @@
 <path d="M0 218V200Q73 194 122 210Q177 198 220 218Z" fill="#48999e" opacity=".65"/>
 <rect y="218" width="1000" height="262" fill="url(#sea)"/>
 <g clip-path="url(#water)">
- <g class="drift-a" stroke="#d9ffff" opacity=".45" stroke-width="1.6"><use href="#ripple" y="233"/><use href="#ripple" y="255" x="48"/><use href="#ripple" y="285" x="-35"/></g>
+ <g class="drift-a" stroke="#d9ffff" opacity=".79" stroke-width="4"><use href="#ripple" y="233"/><use href="#ripple" y="255" x="48"/><use href="#ripple" y="285" x="-35"/></g>
  <g class="glimmer" fill="#fff5c9" opacity=".65">
   <path d="M803 230h63l-9 2h-52zM787 244h91l-19 2h-56zM762 261h125l-22 3h-83zM735 283h169l-28 3H750zM720 312h205l-22 3H743z"/>
  </g>
- <g class="drift-c"><use href="#swell" y="322" fill="#b9f1e5" opacity=".18"/><use href="#swell" y="378" x="60" fill="#b9f1e5" opacity=".23"/></g>
- <g class="drift-b" stroke="#e5fffa" stroke-width="2.8" opacity=".55"><use href="#ripple" y="309"/><use href="#ripple" y="356" x="30"/><use href="#ripple" y="404" x="-28"/></g>
+ <g class="drift-c"><use href="#swell" y="322" fill="#b9f1e5" opacity=".34"/><use href="#swell" y="378" x="60" fill="#b9f1e5" opacity=".39"/></g>
+ <g class="drift-b" stroke="#e5fffa" stroke-width="5.2" opacity=".88"><use href="#ripple" y="309"/><use href="#ripple" y="356" x="30"/><use href="#ripple" y="404" x="-28"/></g>
 </g>
 <g class="boat">
  <path d="M728 178V229" stroke="#526d7c" stroke-width="1.6"/>
@@ -63,9 +63,9 @@
  <path d="M-30 441Q144 408 293 430T594 443T889 427Q956 418 1030 426" fill="none" stroke="#fffdf2" stroke-width="4" opacity=".95"/>
 </g>
 <g class="gull-flight"><g class="gull-bob">
- <g transform="scale(1.15)">
-  <g class="wing-left"><path d="M-2 2C-15 -8 -35 -27 -59 -22Q-42 -12 -30 0Q-13 9 -2 5Z" fill="#fdfcf8" stroke="#82929c" stroke-width=".7"/><path d="M-59 -22Q-48 -20 -42 -16L-34 -8Q-49 -13 -59 -22Z" fill="#46525b"/></g>
-  <g class="wing-right"><path d="M3 2C13 -9 36 -26 58 -20Q43 -10 28 1Q15 9 3 5Z" fill="#fdfcf8" stroke="#82929c" stroke-width=".7"/><path d="M58 -20Q48 -20 40 -14L33 -7Q49 -11 58 -20Z" fill="#46525b"/></g>
+ <g transform="scale(1.36)">
+  <g class="wing-left"><path d="M-2 2C-15 -8 -35 -27 -59 -22Q-42 -12 -30 0Q-13 9 -2 5Z" fill="#fdfcf8" stroke="#637989" stroke-width="1.6"/><path d="M-59 -22Q-48 -20 -42 -16L-34 -8Q-49 -13 -59 -22Z" fill="#46525b"/></g>
+  <g class="wing-right"><path d="M3 2C13 -9 36 -26 58 -20Q43 -10 28 1Q15 9 3 5Z" fill="#fdfcf8" stroke="#637989" stroke-width="1.6"/><path d="M58 -20Q48 -20 40 -14L33 -7Q49 -11 58 -20Z" fill="#46525b"/></g>
   <path d="M-15 5L-24 13L-7 11Q10 10 16 4Q13 -2 3 -2Z" fill="#e8eef0" stroke="#82929c" stroke-width=".55"/>
   <ellipse cx="13" cy="1" rx="6" ry="5" fill="#fffdf8"/><path d="M18 0L25 2L18 4Z" fill="#e8b542"/><circle cx="15" cy="0" r=".9" fill="#263743"/>
  </g>
