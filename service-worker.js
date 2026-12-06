@@ -1,4 +1,4 @@
-const CACHE_NAME = "maritanino-shell-v29-simulatore-tema";
+const CACHE_NAME = "maritanino-shell-v30-stagioni";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
