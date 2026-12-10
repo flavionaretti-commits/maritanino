@@ -1,4 +1,4 @@
-const CACHE_NAME = "maritanino-shell-v37-badge-sostituzioni";
+const CACHE_NAME = "maritanino-shell-v38-onesignal";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
