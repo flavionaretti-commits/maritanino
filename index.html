@@ -2018,6 +2018,8 @@ body.move-mode .card{cursor:pointer}
     <p id="notificationMode">Il badge si aggiorna durante la sincronizzazione dell’app. Le notifiche ad app chiusa richiedono l’attivazione del servizio push.</p>
     <button class="reset-order-btn" id="notificationToggle">Attiva badge</button>
     <p id="notificationStatus" role="status" aria-live="polite"></p>
+    <button class="reset-order-btn" id="facultyEnrollBtn" type="button" hidden>Verifica account docente</button>
+    <p id="facultyEnrollStatus" role="status"></p>
     <p>Su iPhone/iPad apri MARITANINO dalla schermata Home e consenti le notifiche. I badge dipendono anche dal sistema e dalle sue impostazioni. Non occorre registrarsi a OneSignal.</p>
   </div>
 </div>
@@ -2380,6 +2382,8 @@ const SUB_BADGE_PREF="maritanino-sub-badge-v1";
 const SUB_PUSH_APP_ID="cc1b8a47-6983-47a8-b36f-1ce10b20006a"; // Identificativo pubblico OneSignal.
 let subBadgeEnabled=false;
 try{subBadgeEnabled=localStorage.getItem(SUB_BADGE_PREF)==="on";}catch(e){}
+// Inserire l'URL /exec del progetto di verifica separato dopo il collaudo.
+const FACULTY_ENROLL_URL="";
 let subPushSDK=null;
 let subPushLoading=false;
 const SUB_INVITE_DISMISSED="maritanino-sub-invite-dismissed-v1";
@@ -2447,6 +2451,8 @@ function refreshNotificationControls(message){
     btn.textContent=subBadgeEnabled?"Disattiva badge":"Attiva badge";
     btn.disabled=false;
   }
+  const enrollment=document.getElementById("facultyEnrollBtn");
+  if(enrollment)enrollment.hidden=!(FACULTY_ENROLL_URL && subPushSDK?.User?.PushSubscription?.optedIn && subPushSDK?.User?.PushSubscription?.id);
   status.textContent=message || (subBadgeEnabled?"Badge abilitato su questo dispositivo.":"Badge non abilitato.");
 }
 function openSubNotificationSheet(){
@@ -2490,6 +2496,17 @@ function loadSubPushSDK(){
   script.onerror=()=>{subPushLoading=false;refreshNotificationControls("Impossibile collegarsi al servizio push.");script.remove();};
   document.head.appendChild(script);
 }
+document.getElementById("facultyEnrollBtn").addEventListener("click",()=>{
+  const sid=subPushSDK?.User?.PushSubscription?.id;
+  if(!FACULTY_ENROLL_URL || !sid || !subPushSDK.User.PushSubscription.optedIn){
+    document.getElementById("facultyEnrollStatus").textContent="Attiva prima le notifiche su questo dispositivo.";
+    return;
+  }
+  const url=new URL(FACULTY_ENROLL_URL);
+  if(url.origin!=="https://script.google.com" || !url.pathname.endsWith("/exec"))return;
+  url.searchParams.set("sid",sid);
+  window.open(url.toString(),"_blank","noopener,noreferrer");
+});
 document.getElementById("notificationBtn").addEventListener("click",openSubNotificationSheet);
 document.getElementById("notificationOpenPdf").addEventListener("click",()=>{
   document.getElementById("notificationSheet").classList.remove("active");
