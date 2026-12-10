@@ -123,6 +123,14 @@ button{cursor:pointer}
 }
 .brand small{display:block;color:var(--muted);margin-top:3px}
 .top-actions{display:flex;align-items:center;gap:8px}
+#notificationBadge[hidden]{display:none}
+@media(max-width:420px){
+  .topbar .top-actions{gap:4px}
+  .topbar .top-actions .iconbtn{width:34px;height:38px;flex-shrink:0}
+  .topbar .top-actions .sync-status{width:19px}
+  .topbar .brand{gap:6px;min-width:0}
+  .topbar .brand h1{font-size:clamp(.85rem,3.8vw,1.2rem)}
+}
 .sync-status{
   width:24px;height:44px;display:grid;place-items:center;flex:0 0 auto;
   padding:0;border:0;border-radius:8px;background:transparent;appearance:none;
@@ -1012,6 +1020,7 @@ body.move-mode .card{cursor:pointer}
         <button type="button" class="sync-status syncing" id="syncStatus" aria-label="Sincronizzazione documenti in corso" title="Sincronizzazione documenti in corso" aria-busy="true" disabled>
           <span class="sync-dot" aria-hidden="true"></span>
         </button>
+        <button class="iconbtn" id="notificationBtn" aria-label="Notifiche sostituzioni" title="Notifiche sostituzioni" style="position:relative">🔔<span id="notificationBadge" hidden style="position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:20px;background:#d32f2f;color:white;font-size:11px">1</span></button>
         <button class="iconbtn" id="themeBtn" aria-label="Cambia tema" title="Giorno / Notte">🌙</button>
         <button class="iconbtn" id="infoBtn" aria-label="Informazioni" title="Informazioni">ⓘ</button>
       </div>
@@ -1976,6 +1985,22 @@ body.move-mode .card{cursor:pointer}
   </div>
 </div>
 
+<div class="sheet" id="notificationSheet">
+  <div class="sheetbox">
+    <div class="sheethead">
+      <h3>🔔 Notifiche sostituzioni</h3>
+      <button class="close" data-close="notificationSheet" aria-label="Chiudi">×</button>
+    </div>
+    <p id="notificationDocState" role="status">Controllo aggiornamenti…</p>
+    <button class="reset-order-btn" id="notificationOpenPdf">Apri sostituzioni aggiornate</button>
+    <p><strong>Badge sull’icona:</strong> indica con 1 che il PDF non è ancora stato aperto dopo l’aggiornamento. Si azzera quando lo apri o lo segni come visto.</p>
+    <p id="notificationMode">Il badge si aggiorna durante la sincronizzazione dell’app. Le notifiche ad app chiusa richiedono l’attivazione del servizio push.</p>
+    <button class="reset-order-btn" id="notificationToggle">Attiva badge</button>
+    <p id="notificationStatus" role="status" aria-live="polite"></p>
+    <p>Su iPhone/iPad apri MARITANINO dalla schermata Home e consenti le notifiche. I badge dipendono anche dal sistema e dalle sue impostazioni.</p>
+  </div>
+</div>
+
 <div class="sheet" id="infoSheet">
   <div class="sheetbox">
     <div class="sheethead">
@@ -1989,6 +2014,7 @@ body.move-mode .card{cursor:pointer}
     <p><strong>Visualizzazione</strong>: l’interfaccia è progettata per adattarsi a smartphone, tablet e PC, sia in verticale sia in orizzontale. Il tema Giorno/Notte viene scelto automaticamente in base all’orario del dispositivo e può essere cambiato manualmente con il pulsante in alto.</p>
     <p><strong>Ordine personalizzato</strong>: tieni premuta una tessera per circa mezzo secondo. Quando si evidenzia, tocca la tessera davanti alla quale vuoi inserirla. STRUMENTI, ORGANIZZAZIONE e SERVIZI ISTITUZIONALI si possono riordinare separatamente. L’ordine viene salvato solo su questo dispositivo.</p>
     <p><strong>Documenti nuovi e aggiornati</strong>: un punto luminoso arancione segnala i documenti riservati mai aperti su questo dispositivo (<strong>NUOVO</strong>) o modificati dopo l’ultima apertura (<strong>AGGIORNATO</strong>). Quando apri il documento, l’avviso scompare. L’arancione è riservato a questi avvisi e la memoria resta solo su questo dispositivo.</p>
+    <p><strong>Notifiche sostituzioni</strong>: tocca la campanella in alto per vedere lo stato del PDF e attivare il badge sull’icona. Il badge riguarda soltanto le sostituzioni.</p>
     <p><strong>Sincronizzazione documenti</strong>: il puntino in alto lampeggia durante il controllo, diventa verde al termine e rosso se il controllo non riesce. Toccalo per aggiornare subito o riprovare, senza attendere il controllo automatico. Un breve “pling” conferma il controllo riuscito; il browser può richiedere un primo tocco per abilitare l’audio. I documenti già segnati come letti restano tali.</p>
     <button class="reset-order-btn" id="resetOrderBtn">↺ Ripristina ordine originale</button>
 
@@ -2327,6 +2353,135 @@ function loadSeenDocuments(){
 
 let DOC_SEEN=loadSeenDocuments();
 
+/* Il badge esterno riguarda il solo PDF delle sostituzioni; gli avvisi
+   degli altri documenti restano nel sistema interno già esistente. */
+const SUB_BADGE_PREF="maritanino-sub-badge-v1";
+const SUB_PUSH_APP_ID=""; // App ID pubblico OneSignal, vuoto finché non configurato.
+let subBadgeEnabled=false;
+try{subBadgeEnabled=localStorage.getItem(SUB_BADGE_PREF)==="on";}catch(e){}
+let subPushSDK=null;
+let subPushLoading=false;
+function setSubBadgePreference(enabled){
+  subBadgeEnabled=enabled;
+  try{localStorage.setItem(SUB_BADGE_PREF,enabled?"on":"off");}catch(e){}
+}
+function setSubIconBadge(n){
+  try{
+    const p=n ? navigator.setAppBadge?.(1) : navigator.clearAppBadge?.();
+    p?.catch(()=>{});
+  }catch(e){}
+}
+function syncSubstitutionBadge(){
+  const id=DOC_ID_BY_KEY.sostituzioni;
+  const meta=DOC_META_BY_ID[id];
+  const valid=!!meta && !meta.errore && Number.isFinite(Date.parse(meta.aggiornato));
+  const unread=valid && !!documentStateForId(id);
+  const marker=document.getElementById("notificationBadge");
+  const label=document.getElementById("notificationDocState");
+  if(marker && valid) marker.hidden=!unread;
+  if(label){
+    label.textContent=valid ? (unread?"Sostituzioni da consultare · ":"Nessun aggiornamento da leggere · ")+formatDocumentUpdate(meta.aggiornato) : "Aggiornamento non ancora verificato.";
+  }
+  // Non cancellare un badge ricevuto in precedenza se il controllo è incompleto.
+  if(!subBadgeEnabled) return;
+  if(DOC_SYNC_STATE==="ready" && valid) setSubIconBadge(unread?1:0);
+}
+function refreshNotificationControls(message){
+  const btn=document.getElementById("notificationToggle");
+  const status=document.getElementById("notificationStatus");
+  const mode=document.getElementById("notificationMode");
+  if(!btn || !status || !mode)return;
+  if(SUB_PUSH_APP_ID){
+    mode.textContent="Avvisi automatici quando cambia il PDF, anche ad app chiusa. Il servizio push non riceve il contenuto del documento.";
+    btn.textContent=subPushLoading?"Connessione…":!subPushSDK?"Configura notifiche":subPushSDK.User.PushSubscription.optedIn?"Disattiva notifiche":"Attiva notifiche";
+    btn.disabled=subPushLoading;
+  }else{
+    btn.textContent=subBadgeEnabled?"Disattiva badge":"Attiva badge";
+    btn.disabled=false;
+  }
+  status.textContent=message || (subBadgeEnabled?"Badge abilitato su questo dispositivo.":"Badge non abilitato.");
+}
+function openSubNotificationSheet(){
+  document.getElementById("notificationSheet").classList.add("active");
+  syncSubstitutionBadge();
+  refreshNotificationControls();
+}
+function loadSubPushSDK(){
+  if(!SUB_PUSH_APP_ID || subPushLoading || subPushSDK)return;
+  subPushLoading=true;
+  refreshNotificationControls("Connessione al servizio notifiche…");
+  window.OneSignalDeferred=window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async OneSignal=>{
+    try{
+      await OneSignal.init({
+        appId:SUB_PUSH_APP_ID,
+        serviceWorkerPath:"maritanino/push/OneSignalSDKWorker.js",
+        serviceWorkerParam:{scope:"/maritanino/push/"},
+        welcomeNotification:{disable:true},
+        notifyButton:{enable:false},
+        promptOptions:{slidedown:{prompts:[]}}
+      });
+      if(!OneSignal.Notifications.isPushSupported())throw Error("Web Push non supportato: su iPhone/iPad installa l’app nella schermata Home.");
+      subPushSDK=OneSignal;
+      OneSignal.User.PushSubscription.addEventListener("change",()=>{
+        const active=!!OneSignal.User.PushSubscription.optedIn;
+        setSubBadgePreference(active);
+        if(active)syncSubstitutionBadge();else setSubIconBadge(0);
+        refreshNotificationControls(active?"Notifiche attive.":"Notifiche non attive.");
+      });
+      if(OneSignal.User.PushSubscription.optedIn){setSubBadgePreference(true);syncSubstitutionBadge();}
+      refreshNotificationControls("Tocca Attiva notifiche per dare il consenso.");
+    }catch(e){refreshNotificationControls(e.message || "Servizio push non disponibile.");}
+    finally{subPushLoading=false;refreshNotificationControls(document.getElementById("notificationStatus").textContent);}
+  });
+  const script=document.createElement("script");
+  script.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+  script.async=true;
+  script.onerror=()=>{subPushLoading=false;refreshNotificationControls("Impossibile collegarsi al servizio push.");script.remove();};
+  document.head.appendChild(script);
+}
+document.getElementById("notificationBtn").addEventListener("click",openSubNotificationSheet);
+document.getElementById("notificationOpenPdf").addEventListener("click",()=>{
+  document.getElementById("notificationSheet").classList.remove("active");
+  document.querySelector('.submenu-link[data-link-key="sostituzioni"]')?.click();
+});
+document.getElementById("notificationToggle").addEventListener("click",async()=>{
+  if(SUB_PUSH_APP_ID){
+    if(!subPushSDK){loadSubPushSDK();return;}
+    try{
+      if(subPushSDK.User.PushSubscription.optedIn){
+        await subPushSDK.User.PushSubscription.optOut();
+        setSubBadgePreference(false);setSubIconBadge(0);
+        refreshNotificationControls("Notifiche disattivate.");
+      }else{
+        await subPushSDK.User.PushSubscription.optIn();
+        const active=!!subPushSDK.User.PushSubscription.optedIn;
+        setSubBadgePreference(active);syncSubstitutionBadge();
+        refreshNotificationControls(active?"Notifiche attive.":"Consenso non ancora concesso; controlla le impostazioni del dispositivo.");
+      }
+    }catch(e){refreshNotificationControls("Impossibile modificare le notifiche.");}
+    return;
+  }
+  if(subBadgeEnabled){setSubBadgePreference(false);setSubIconBadge(0);refreshNotificationControls();return;}
+  if(typeof navigator.setAppBadge!=="function"){refreshNotificationControls("Questo dispositivo non espone il badge numerico. L’avviso interno resta disponibile.");return;}
+  try{
+    if(typeof Notification!=="undefined" && Notification.permission!=="granted"){
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted"){refreshNotificationControls("Permesso non concesso. Su iPhone/iPad apri l’app installata e verifica le impostazioni.");return;}
+    }
+    setSubBadgePreference(true);syncSubstitutionBadge();refreshNotificationControls();
+  }catch(e){refreshNotificationControls("Badge non disponibile su questo dispositivo.");}
+});
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",event=>{
+    if(event.data?.type==="maritanino-sub-update" && !document.hidden)loadDocumentMetadata();
+  });
+}
+if(new URLSearchParams(location.search).get("notifica")==="sostituzioni"){
+  window.addEventListener("load",()=>{openSubNotificationSheet();loadDocumentMetadata();});
+}
+
+
 function saveSeenDocuments(){
   try{
     localStorage.setItem(DOC_SEEN_STORAGE,JSON.stringify(DOC_SEEN));
@@ -2432,6 +2587,7 @@ function sectionDocumentIds(sheetIds){
 }
 
 function renderSectionAlerts(){
+  syncSubstitutionBadge();
   Object.entries(DOC_SECTION_GROUPS).forEach(([parentId,sheetIds])=>{
     const parent=document.getElementById(parentId);
     if(!parent) return;
