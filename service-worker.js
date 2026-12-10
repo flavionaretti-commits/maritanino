@@ -1,4 +1,4 @@
-const CACHE_NAME = "maritanino-shell-v38-onesignal";
+const CACHE_NAME = "maritanino-shell-v39-invito-notifiche";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
