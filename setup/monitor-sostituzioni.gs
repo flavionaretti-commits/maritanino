@@ -1,6 +1,7 @@
 // Copiare in un progetto Apps Script PRIVATO, non in una web app pubblica.
 // Proprietà script: SUB_FILE_ID, ONESIGNAL_APP_ID, ONESIGNAL_API_KEY.
-// Facoltativa: ONESIGNAL_SEGMENT (default Subscribed Users).
+// Destinatario iniziale: ONESIGNAL_TEST_USER_ID (OneSignal ID dell’utente di prova).
+// Per il rilascio, rimuovere ONESIGNAL_TEST_USER_ID e impostare esplicitamente ONESIGNAL_SEGMENT.
 // Eseguire installaMonitorSostituzioni una sola volta dopo il test.
 function configurazioneSostituzioni_() {
   const p = PropertiesService.getScriptProperties();
@@ -8,7 +9,10 @@ function configurazioneSostituzioni_() {
   const appId = p.getProperty("ONESIGNAL_APP_ID");
   const apiKey = p.getProperty("ONESIGNAL_API_KEY");
   if (!fileId || !appId || !apiKey) throw new Error("Configurare le tre proprietà dello script.");
-  return {p, fileId, appId, apiKey, segment:p.getProperty("ONESIGNAL_SEGMENT") || "Subscribed Users"};
+  const testUserId=p.getProperty("ONESIGNAL_TEST_USER_ID");
+  const segment=p.getProperty("ONESIGNAL_SEGMENT");
+  if(!testUserId && !segment)throw new Error("Configurare esplicitamente il destinatario di prova o il segmento.");
+  return {p, fileId, appId, apiKey, testUserId, segment};
 }
 
 function inviaNotificaSostituzioni_(c, uuid, test) {
@@ -16,7 +20,6 @@ function inviaNotificaSostituzioni_(c, uuid, test) {
   const payload = {
     app_id:c.appId,
     target_channel:"push",
-    included_segments:[c.segment],
     headings:{en:"MARITANINO — Sostituzioni",it:"MARITANINO — Sostituzioni"},
     contents:{en:testo,it:testo},
     web_url:"https://flavionaretti-commits.github.io/maritanino/?notifica=sostituzioni",
@@ -25,6 +28,13 @@ function inviaNotificaSostituzioni_(c, uuid, test) {
     ttl:86400,
     idempotency_key:uuid
   };
+  if(c.testUserId){
+    payload.include_aliases={onesignal_id:[c.testUserId]};
+  }else if(test){
+    throw new Error("Per la prova impostare ONESIGNAL_TEST_USER_ID.");
+  }else{
+    payload.included_segments=[c.segment];
+  }
   const response = UrlFetchApp.fetch("https://api.onesignal.com/notifications?c=push", {
     method:"post", contentType:"application/json",
     headers:{Authorization:"Key "+c.apiKey},
@@ -74,7 +84,7 @@ function installaMonitorSostituzioni(){
 }
 
 function provaNotificaSostituzioni(){
-  // Invia a tutti gli iscritti al segmento configurato: usare prima un segmento di test.
+  // Invia esclusivamente all’utente di prova configurato.
   inviaNotificaSostituzioni_(configurazioneSostituzioni_(),Utilities.getUuid(),true);
 }
 
