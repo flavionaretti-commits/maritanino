@@ -2356,7 +2356,7 @@ let DOC_SEEN=loadSeenDocuments();
 /* Il badge esterno riguarda il solo PDF delle sostituzioni; gli avvisi
    degli altri documenti restano nel sistema interno già esistente. */
 const SUB_BADGE_PREF="maritanino-sub-badge-v1";
-const SUB_PUSH_APP_ID=""; // App ID pubblico OneSignal, vuoto finché non configurato.
+const SUB_PUSH_APP_ID="cc1b8a47-6983-47a8-b36f-1ce10b20006a"; // Identificativo pubblico OneSignal.
 let subBadgeEnabled=false;
 try{subBadgeEnabled=localStorage.getItem(SUB_BADGE_PREF)==="on";}catch(e){}
 let subPushSDK=null;
@@ -2392,7 +2392,7 @@ function refreshNotificationControls(message){
   const mode=document.getElementById("notificationMode");
   if(!btn || !status || !mode)return;
   if(SUB_PUSH_APP_ID){
-    mode.textContent="Avvisi automatici quando cambia il PDF, anche ad app chiusa. Il servizio push non riceve il contenuto del documento.";
+    mode.textContent="Avvisi push anche ad app chiusa. Il monitoraggio automatico del PDF sarà disponibile dopo l’attivazione del servizio di invio. Il servizio push non riceve il contenuto del documento.";
     btn.textContent=subPushLoading?"Connessione…":!subPushSDK?"Configura notifiche":subPushSDK.User.PushSubscription.optedIn?"Disattiva notifiche":"Attiva notifiche";
     btn.disabled=subPushLoading;
   }else{
@@ -2415,6 +2415,7 @@ function loadSubPushSDK(){
     try{
       await OneSignal.init({
         appId:SUB_PUSH_APP_ID,
+        safari_web_id:"web.onesignal.auto.665a394a-cbcf-449b-8277-1a86a5e1eeb9",
         serviceWorkerPath:"maritanino/push/OneSignalSDKWorker.js",
         serviceWorkerParam:{scope:"/maritanino/push/"},
         welcomeNotification:{disable:true},
@@ -2423,6 +2424,7 @@ function loadSubPushSDK(){
       });
       if(!OneSignal.Notifications.isPushSupported())throw Error("Web Push non supportato: su iPhone/iPad installa l’app nella schermata Home.");
       subPushSDK=OneSignal;
+      try{OneSignal.Notifications.setDefaultUrl("https://flavionaretti-commits.github.io/maritanino/?notifica=sostituzioni");}catch(e){}
       OneSignal.User.PushSubscription.addEventListener("change",()=>{
         const active=!!OneSignal.User.PushSubscription.optedIn;
         setSubBadgePreference(active);
