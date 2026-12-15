@@ -1029,7 +1029,7 @@ body.move-mode .card{cursor:pointer}
         <button type="button" class="sync-status syncing" id="syncStatus" aria-label="Sincronizzazione documenti in corso" title="Sincronizzazione documenti in corso" aria-busy="true" disabled>
           <span class="sync-dot" aria-hidden="true"></span>
         </button>
-        <button class="iconbtn" id="notificationBtn" aria-label="Notifiche sostituzioni" title="Notifiche sostituzioni" style="position:relative">🔔<span id="notificationBadge" hidden style="position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:20px;background:#d32f2f;color:white;font-size:11px">1</span></button>
+        <button class="iconbtn" id="notificationBtn" aria-label="Notifiche sostituzioni e orario" title="Notifiche sostituzioni e orario" style="position:relative">🔔<span id="notificationBadge" hidden style="position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:20px;background:#d32f2f;color:white;font-size:11px">1</span></button>
         <button class="iconbtn" id="themeBtn" aria-label="Cambia tema" title="Giorno / Notte">🌙</button>
         <button class="iconbtn" id="infoBtn" aria-label="Informazioni" title="Informazioni">ⓘ</button>
       </div>
@@ -1046,8 +1046,8 @@ body.move-mode .card{cursor:pointer}
   <aside class="sub-notification-invite" id="subNotificationInvite" aria-label="Invito alle notifiche" hidden>
     <span aria-hidden="true" style="font-size:1.7rem">🔔</span>
     <div class="invite-copy">
-      <strong>Non perderti le sostituzioni!</strong>
-      <p>Attiva gli avvisi di MARITANINO! per essere informato quando viene aggiornato il PDF, anche ad app chiusa. Il servizio usa OneSignal; non richiede un account personale e non riceve il contenuto del PDF.</p>
+      <strong>Non perderti gli aggiornamenti!</strong>
+      <p>Attiva gli avvisi di MARITANINO! per essere informato quando vengono aggiornati le sostituzioni o l’orario generale, anche ad app chiusa. Il servizio usa OneSignal; non richiede un account personale e non riceve il contenuto dei PDF.</p>
     </div>
     <div class="invite-actions">
       <button type="button" class="invite-activate" id="subInviteActivate">Attiva notifiche</button>
@@ -2009,12 +2009,15 @@ body.move-mode .card{cursor:pointer}
 <div class="sheet" id="notificationSheet">
   <div class="sheetbox">
     <div class="sheethead">
-      <h3>🔔 Notifiche sostituzioni</h3>
+      <h3>🔔 Notifiche sostituzioni e orario</h3>
       <button class="close" data-close="notificationSheet" aria-label="Chiudi">×</button>
     </div>
-    <p id="notificationDocState" role="status">Controllo aggiornamenti…</p>
+    <p id="notificationDocState" role="status">Sostituzioni: controllo aggiornamenti…</p>
     <button class="reset-order-btn" id="notificationOpenPdf">Apri sostituzioni aggiornate</button>
-    <p><strong>Badge sull’icona:</strong> indica con 1 che il PDF non è ancora stato aperto dopo l’aggiornamento. Si azzera quando lo apri o lo segni come visto.</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <p id="notificationOrarioState" role="status">Orario generale: controllo aggiornamenti…</p>
+    <button class="reset-order-btn" id="notificationOpenOrario">Apri orario generale</button>
+    <p><strong>Badge sull’icona:</strong> indica con 1 che almeno uno dei due PDF è da consultare. Si azzera quando entrambi sono stati aperti o segnati come visti.</p>
     <p id="notificationMode">Il badge si aggiorna durante la sincronizzazione dell’app. Le notifiche ad app chiusa richiedono l’attivazione del servizio push.</p>
     <button class="reset-order-btn" id="notificationToggle">Attiva badge</button>
     <p id="notificationStatus" role="status" aria-live="polite"></p>
@@ -2035,7 +2038,7 @@ body.move-mode .card{cursor:pointer}
     <p><strong>Visualizzazione</strong>: l’interfaccia è progettata per adattarsi a smartphone, tablet e PC, sia in verticale sia in orizzontale. Il tema Giorno/Notte viene scelto automaticamente in base all’orario del dispositivo e può essere cambiato manualmente con il pulsante in alto.</p>
     <p><strong>Ordine personalizzato</strong>: tieni premuta una tessera per circa mezzo secondo. Quando si evidenzia, tocca la tessera davanti alla quale vuoi inserirla. STRUMENTI, ORGANIZZAZIONE e SERVIZI ISTITUZIONALI si possono riordinare separatamente. L’ordine viene salvato solo su questo dispositivo.</p>
     <p><strong>Documenti nuovi e aggiornati</strong>: un punto luminoso arancione segnala i documenti riservati mai aperti su questo dispositivo (<strong>NUOVO</strong>) o modificati dopo l’ultima apertura (<strong>AGGIORNATO</strong>). Quando apri il documento, l’avviso scompare. L’arancione è riservato a questi avvisi e la memoria resta solo su questo dispositivo.</p>
-    <p><strong>Notifiche sostituzioni</strong>: tocca la campanella in alto per vedere lo stato del PDF e attivare il badge sull’icona. Il badge riguarda soltanto le sostituzioni.</p>
+    <p><strong>Notifiche sostituzioni e orario</strong>: tocca la campanella in alto per vedere lo stato dei due PDF e attivare il badge sull’icona. Il badge rimane attivo finché almeno uno dei due documenti è da consultare.</p>
     <p><strong>Sincronizzazione documenti</strong>: il puntino in alto lampeggia durante il controllo, diventa verde al termine e rosso se il controllo non riesce. Toccalo per aggiornare subito o riprovare, senza attendere il controllo automatico. Un breve “pling” conferma il controllo riuscito; il browser può richiedere un primo tocco per abilitare l’audio. I documenti già segnati come letti restano tali.</p>
     <button class="reset-order-btn" id="resetOrderBtn">↺ Ripristina ordine originale</button>
 
@@ -2374,7 +2377,7 @@ function loadSeenDocuments(){
 
 let DOC_SEEN=loadSeenDocuments();
 
-/* Il badge esterno riguarda il solo PDF delle sostituzioni; gli avvisi
+/* Il badge esterno riguarda sostituzioni e orario generale; gli avvisi
    degli altri documenti restano nel sistema interno già esistente. */
 const SUB_BADGE_PREF="maritanino-sub-badge-v1";
 const SUB_PUSH_APP_ID="cc1b8a47-6983-47a8-b36f-1ce10b20006a"; // Identificativo pubblico OneSignal.
@@ -2420,19 +2423,30 @@ function setSubIconBadge(n){
   }catch(e){}
 }
 function syncSubstitutionBadge(){
-  const id=DOC_ID_BY_KEY.sostituzioni;
-  const meta=DOC_META_BY_ID[id];
-  const valid=!!meta && !meta.errore && Number.isFinite(Date.parse(meta.aggiornato));
-  const unread=valid && !!documentStateForId(id);
+  const watched=[
+    {key:"sostituzioni",label:"Sostituzioni",element:"notificationDocState"},
+    {key:"orarioGenerale",label:"Orario generale",element:"notificationOrarioState"}
+  ].map(item=>{
+    const id=DOC_ID_BY_KEY[item.key];
+    const meta=DOC_META_BY_ID[id];
+    const valid=!!meta && !meta.errore && Number.isFinite(Date.parse(meta.aggiornato));
+    const unread=valid && !!documentStateForId(id);
+    const label=document.getElementById(item.element);
+    if(label){
+      label.textContent=item.label+": "+(valid?(unread?"da consultare · ":"nessun aggiornamento da leggere · ")+formatDocumentUpdate(meta.aggiornato):"aggiornamento non ancora verificato.");
+    }
+    return {valid,unread};
+  });
+  const unread=watched.some(item=>item.unread);
+  const allValid=watched.every(item=>item.valid);
   const marker=document.getElementById("notificationBadge");
-  const label=document.getElementById("notificationDocState");
-  if(marker && valid) marker.hidden=!unread;
-  if(label){
-    label.textContent=valid ? (unread?"Sostituzioni da consultare · ":"Nessun aggiornamento da leggere · ")+formatDocumentUpdate(meta.aggiornato) : "Aggiornamento non ancora verificato.";
+  if(marker){
+    if(unread)marker.hidden=false;
+    else if(allValid && DOC_SYNC_STATE==="ready")marker.hidden=true;
   }
-  // Non cancellare un badge ricevuto in precedenza se il controllo è incompleto.
-  if(!subBadgeEnabled) return;
-  if(DOC_SYNC_STATE==="ready" && valid) setSubIconBadge(unread?1:0);
+  if(!subBadgeEnabled || DOC_SYNC_STATE!=="ready")return;
+  if(unread)setSubIconBadge(1);
+  else if(allValid)setSubIconBadge(0);
 }
 function refreshNotificationControls(message){
   const btn=document.getElementById("notificationToggle");
@@ -2440,7 +2454,7 @@ function refreshNotificationControls(message){
   const mode=document.getElementById("notificationMode");
   if(!btn || !status || !mode)return;
   if(SUB_PUSH_APP_ID){
-    mode.textContent="Avvisi push anche ad app chiusa quando il monitoraggio automatico è abilitato. OneSignal gestisce l’iscrizione del dispositivo; non riceve il contenuto del PDF. Puoi disattivare gli avvisi in qualsiasi momento.";
+    mode.textContent="Avvisi push per sostituzioni e orario generale anche ad app chiusa quando il relativo monitoraggio automatico è abilitato. OneSignal gestisce l’iscrizione del dispositivo; non riceve il contenuto dei PDF. Puoi disattivare gli avvisi in qualsiasi momento.";
     btn.textContent=subPushLoading?"Connessione…":!subPushSDK?"Configura notifiche":subPushSDK.User.PushSubscription.optedIn?"Disattiva notifiche":"Attiva notifiche";
     btn.disabled=subPushLoading;
   }else{
@@ -2495,6 +2509,10 @@ document.getElementById("notificationOpenPdf").addEventListener("click",()=>{
   document.getElementById("notificationSheet").classList.remove("active");
   document.querySelector('.submenu-link[data-link-key="sostituzioni"]')?.click();
 });
+document.getElementById("notificationOpenOrario").addEventListener("click",()=>{
+  document.getElementById("notificationSheet").classList.remove("active");
+  document.querySelector('.submenu-link[data-link-key="orarioGenerale"]')?.click();
+});
 document.getElementById("notificationToggle").addEventListener("click",async()=>{
   if(SUB_PUSH_APP_ID){
     if(!subPushSDK){loadSubPushSDK();return;}
@@ -2528,8 +2546,14 @@ if("serviceWorker" in navigator){
     if(event.data?.type==="maritanino-sub-update" && !document.hidden)loadDocumentMetadata();
   });
 }
-if(new URLSearchParams(location.search).get("notifica")==="sostituzioni"){
-  window.addEventListener("load",()=>{openSubNotificationSheet();loadDocumentMetadata();});
+if(["sostituzioni","orario"].includes(new URLSearchParams(location.search).get("notifica"))){
+  window.addEventListener("load",()=>{
+    openSubNotificationSheet();
+    if(new URLSearchParams(location.search).get("notifica")==="orario"){
+      document.getElementById("notificationOpenOrario")?.focus({preventScroll:true});
+    }
+    loadDocumentMetadata();
+  });
 }
 
 
