@@ -1,4 +1,4 @@
-const CACHE_NAME = "maritanino-shell-v40-notifiche-orario";
+const CACHE_NAME = "maritanino-shell-v41-halloween";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
