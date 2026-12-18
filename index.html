@@ -2504,7 +2504,7 @@ document.getElementById("facultyEnrollBtn").addEventListener("click",()=>{
   }
   const url=new URL(FACULTY_ENROLL_URL);
   if(url.origin!=="https://script.google.com" || !url.pathname.endsWith("/exec"))return;
-  url.searchParams.set("sid",sid);
+  url.searchParams.set("subscriptionId",sid);
   window.open(url.toString(),"_blank","noopener,noreferrer");
 });
 document.getElementById("notificationBtn").addEventListener("click",openSubNotificationSheet);
