@@ -2072,9 +2072,10 @@ body.move-mode .card{cursor:pointer}
 <div class="sheet" id="notificationSheet">
   <div class="sheetbox">
     <div class="sheethead">
-      <h3>🔔 Notifiche sostituzioni e orario</h3>
+      <h3 id="notificationHeading" style="touch-action:manipulation;-webkit-user-select:none;user-select:none">🔔 Notifiche sostituzioni e orario</h3>
       <button class="close" data-close="notificationSheet" aria-label="Chiudi">×</button>
     </div>
+    <div id="pilotHint" role="status" style="font-weight:700;text-align:center"></div>
     <section id="facultyPilot" hidden aria-labelledby="facultyHeading">
       <strong id="facultyHeading">Comunicazioni ai docenti</strong>
       <p id="facultyHelp">Per ricevere gli avvisi su questo dispositivo, accedi con l’account Google del gruppo docenti. Il registro assocerà la tua email all’identificativo delle notifiche.</p>
@@ -2631,7 +2632,28 @@ function refreshNotificationControls(message){
   }
   status.textContent=message || (subBadgeEnabled?"Badge abilitato su questo dispositivo.":"Badge non abilitato.");
 }
+// Collaudo locale: mostra solo il suffisso dopo cinque tocchi sul titolo.
+let pilotTapCount=0, pilotTapTimer;
+function clearPilotHint(){
+  clearTimeout(pilotTapTimer);
+  pilotTapCount=0;
+  document.getElementById("pilotHint").textContent="";
+}
+document.getElementById("notificationHeading").addEventListener("click",()=>{
+  clearTimeout(pilotTapTimer);
+  if(++pilotTapCount<5){
+    pilotTapTimer=setTimeout(clearPilotHint,3000);
+    return;
+  }
+  pilotTapCount=0;
+  const id=facultySubscriptionId();
+  document.getElementById("pilotHint").textContent=id
+    ?"ID dispositivo · …"+id.slice(-6)
+    :"ID non disponibile. Attendi che le notifiche siano attive e riprova.";
+  pilotTapTimer=setTimeout(clearPilotHint,30000);
+});
 function openSubNotificationSheet(){
+  clearPilotHint();
   document.getElementById("notificationSheet").classList.add("active");
   syncSubstitutionBadge();
   refreshNotificationControls();
@@ -2657,6 +2679,7 @@ function loadSubPushSDK(){
       subPushSDK=OneSignal;
       try{OneSignal.Notifications.setDefaultUrl("https://flavionaretti-commits.github.io/maritanino/?notifica=sostituzioni");}catch(e){}
       OneSignal.User.PushSubscription.addEventListener("change",()=>{
+        clearPilotHint();
         const active=!!OneSignal.User.PushSubscription.optedIn;
         setSubBadgePreference(active);
         if(active)syncSubstitutionBadge();else setSubIconBadge(0);
