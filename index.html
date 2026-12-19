@@ -391,7 +391,7 @@ body.move-mode .card{cursor:pointer}
   padding:11px 14px;
   font-weight:850;
 }
-#facultyPilot[hidden]{display:none!important}
+#facultyEnrollment[hidden]{display:none!important}
 #facultyEnrollBtn:disabled{background:var(--panel);color:var(--muted);border-color:var(--line);cursor:default}
 #facultyEnrollStatus:empty,#facultyEnrollBtn[hidden],#facultyHelp[hidden]{display:none}
 #facultyEnrollStatus[data-state="verified"]{font-weight:750;margin:12px 0;padding:12px;border:1px solid #399c6d;border-radius:12px;background:color-mix(in srgb,#339965 12%,var(--panel));color:var(--ink)}
@@ -2075,7 +2075,7 @@ body.move-mode .card{cursor:pointer}
       <h3>🔔 Notifiche sostituzioni e orario</h3>
       <button class="close" data-close="notificationSheet" aria-label="Chiudi">×</button>
     </div>
-    <section id="facultyPilot" hidden aria-labelledby="facultyHeading">
+    <section id="facultyEnrollment" hidden aria-labelledby="facultyHeading">
       <strong id="facultyHeading">Comunicazioni ai docenti</strong>
       <p id="facultyHelp">Per ricevere gli avvisi su questo dispositivo, accedi con l’account Google del gruppo docenti. Il registro assocerà la tua email all’identificativo delle notifiche.</p>
       <button class="reset-order-btn" id="facultyEnrollBtn" type="button" aria-describedby="facultyEnrollStatus" disabled>Verifica account docente</button>
@@ -2524,30 +2524,20 @@ function facultySubscriptionId(){
   return sub?.optedIn && typeof sub.id==="string" &&
     /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(sub.id) ? sub.id : "";
 }
-// Filtro di visibilità per il collaudo. L'autorizzazione resta lato server.
-const FACULTY_PILOT_DIGESTS=new Set([
-  "202a9c4281c986d05a7f1cd742a1225bb737b70ee9e82666cddf6c9ac762117c",
-  "1e630c2b9560bbd72ef9363950d7af4f09e2b7fc2e0476df15cdd1fadaedcab3"
-]);
+// La registrazione richiede la verifica Google e il controllo del registro sul server.
 let facultyRefreshVersion=0;
-let facultyPilotId="";
+let facultyCurrentId="";
 async function refreshFacultyEnrollment(){
   const version=++facultyRefreshVersion;
-  const panel=document.getElementById("facultyPilot");
+  const panel=document.getElementById("facultyEnrollment");
   const button=document.getElementById("facultyEnrollBtn");
   const id=facultySubscriptionId();
-  if(!id || id!==facultyPilotId){
+  if(!id || id!==facultyCurrentId){
     panel.hidden=true;
     button.disabled=true;
-    facultyPilotId="";
-    if(!id || !window.crypto?.subtle)return;
-    try{
-      const data=new TextEncoder().encode("maritanino-pilot-v1:"+id.toLowerCase());
-      const digest=await window.crypto.subtle.digest("SHA-256",data);
-      const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
-      if(version!==facultyRefreshVersion || id!==facultySubscriptionId() || !FACULTY_PILOT_DIGESTS.has(hex))return;
-      facultyPilotId=id;
-    }catch(e){return;}
+    facultyCurrentId="";
+    if(!id)return;
+    facultyCurrentId=id;
   }
   panel.hidden=false;
   if(!navigator.onLine){renderFacultyStatus("offline");return;}
@@ -2592,7 +2582,7 @@ function renderFacultyStatus(state){
 document.getElementById("facultyEnrollBtn").addEventListener("click",()=>{
   const id=facultySubscriptionId();
   const state=document.getElementById("facultyEnrollStatus").dataset.state;
-  if(!id || id!==facultyPilotId || !navigator.onLine || !["unregistered","inactive"].includes(state)){
+  if(!id || id!==facultyCurrentId || !navigator.onLine || !["unregistered","inactive"].includes(state)){
     refreshFacultyEnrollment();
     return;
   }
@@ -2615,7 +2605,7 @@ document.addEventListener("visibilitychange",resumeFacultyCheck);
 window.addEventListener("pageshow",resumeFacultyCheck);
 window.addEventListener("focus",resumeFacultyCheck);
 setInterval(()=>{
-  if(facultyPilotId && !document.hidden && navigator.onLine &&
+  if(facultyCurrentId && !document.hidden && navigator.onLine &&
      document.getElementById("notificationSheet").classList.contains("active"))refreshFacultyEnrollment();
 },300000);
 function refreshNotificationControls(message){
