@@ -393,7 +393,8 @@ body.move-mode .card{cursor:pointer}
 }
 #facultyPilot[hidden]{display:none!important}
 #facultyEnrollBtn:disabled{background:var(--panel);color:var(--muted);border-color:var(--line);cursor:default}
-#facultyEnrollStatus:empty{display:none}
+#facultyEnrollStatus:empty,#facultyEnrollBtn[hidden],#facultyHelp[hidden]{display:none}
+#facultyEnrollStatus[data-state="verified"]{font-weight:750;margin:12px 0;padding:12px;border:1px solid #399c6d;border-radius:12px;background:color-mix(in srgb,#339965 12%,var(--panel));color:var(--ink)}
 .reset-order-btn:active{transform:translateY(1px)}
 
 .footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:22px;line-height:1.5}
@@ -2076,7 +2077,7 @@ body.move-mode .card{cursor:pointer}
     </div>
     <section id="facultyPilot" hidden aria-labelledby="facultyHeading">
       <strong id="facultyHeading">Comunicazioni ai docenti</strong>
-      <p>Per ricevere gli avvisi su questo dispositivo, accedi con l’account Google del gruppo docenti. Il registro assocerà la tua email all’identificativo delle notifiche.</p>
+      <p id="facultyHelp">Per ricevere gli avvisi su questo dispositivo, accedi con l’account Google del gruppo docenti. Il registro assocerà la tua email all’identificativo delle notifiche.</p>
       <button class="reset-order-btn" id="facultyEnrollBtn" type="button" aria-describedby="facultyEnrollStatus" disabled>Verifica account docente</button>
       <p id="facultyEnrollStatus" role="status"></p>
       <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
@@ -2546,12 +2547,49 @@ async function refreshFacultyEnrollment(){
     }catch(e){return;}
   }
   panel.hidden=false;
-  button.disabled=!navigator.onLine;
-  document.getElementById("facultyEnrollStatus").textContent=navigator.onLine?"":"Per verificare l’account serve una connessione a Internet.";
+  if(!navigator.onLine){renderFacultyStatus("offline");return;}
+  if(document.hidden || !document.getElementById("notificationSheet").classList.contains("active"))return;
+  renderFacultyStatus("checking");
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  let state="unavailable";
+  try{
+    const response=await fetch(FACULTY_ENROLL_URL,{
+      method:"POST",body:JSON.stringify({action:"facultyStatus",subscriptionId:id}),
+      headers:{"Content-Type":"text/plain;charset=UTF-8"},credentials:"omit",
+      cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal
+    });
+    if(response.ok){
+      const result=await response.json();
+      if(["verified","inactive","unregistered"].includes(result.status))state=result.status;
+    }
+  }catch(e){/* Una risposta mancante non equivale a una revoca. */}
+  finally{clearTimeout(timer);}
+  if(version!==facultyRefreshVersion || id!==facultySubscriptionId() || document.hidden)return;
+  renderFacultyStatus(navigator.onLine?state:"offline");
+}
+function renderFacultyStatus(state){
+  const button=document.getElementById("facultyEnrollBtn");
+  const status=document.getElementById("facultyEnrollStatus");
+  const messages={
+    verified:"✅ Account docente verificato",
+    checking:"Controllo della registrazione…",
+    offline:"Sei offline. Lo stato verrà controllato al ritorno della connessione.",
+    inactive:"Registrazione non più valida. Se fai ancora parte del gruppo, verifica di nuovo l’account.",
+    unregistered:"",
+    unavailable:"Non riesco a controllare la registrazione in questo momento."
+  };
+  status.dataset.state=state;
+  status.textContent=messages[state];
+  button.hidden=["verified","checking","offline"].includes(state);
+  button.disabled=button.hidden;
+  button.textContent=state==="unavailable"?"Riprova il controllo":"Verifica account docente";
+  document.getElementById("facultyHelp").hidden=!["unregistered","inactive"].includes(state);
 }
 document.getElementById("facultyEnrollBtn").addEventListener("click",()=>{
   const id=facultySubscriptionId();
-  if(!id || id!==facultyPilotId || !navigator.onLine){
+  const state=document.getElementById("facultyEnrollStatus").dataset.state;
+  if(!id || id!==facultyPilotId || !navigator.onLine || !["unregistered","inactive"].includes(state)){
     refreshFacultyEnrollment();
     return;
   }
@@ -2562,6 +2600,21 @@ document.getElementById("facultyEnrollBtn").addEventListener("click",()=>{
 });
 window.addEventListener("online",refreshFacultyEnrollment);
 window.addEventListener("offline",refreshFacultyEnrollment);
+let facultyResumeTimer;
+function resumeFacultyCheck(){
+  clearTimeout(facultyResumeTimer);
+  if(document.hidden){++facultyRefreshVersion;return;}
+  if(document.getElementById("notificationSheet").classList.contains("active")){
+    facultyResumeTimer=setTimeout(refreshFacultyEnrollment,250);
+  }
+}
+document.addEventListener("visibilitychange",resumeFacultyCheck);
+window.addEventListener("pageshow",resumeFacultyCheck);
+window.addEventListener("focus",resumeFacultyCheck);
+setInterval(()=>{
+  if(facultyPilotId && !document.hidden && navigator.onLine &&
+     document.getElementById("notificationSheet").classList.contains("active"))refreshFacultyEnrollment();
+},300000);
 function refreshNotificationControls(message){
   refreshFacultyEnrollment();
   const btn=document.getElementById("notificationToggle");

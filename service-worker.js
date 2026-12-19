@@ -1,4 +1,4 @@
-const CACHE_NAME = "maritanino-shell-v43-verifica-docenti";
+const CACHE_NAME = "maritanino-shell-v44-stato-docente";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
