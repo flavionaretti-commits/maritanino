@@ -391,6 +391,8 @@ body.move-mode .card{cursor:pointer}
   padding:11px 14px;
   font-weight:850;
 }
+#facultyEnrollBtn:disabled{background:var(--panel);color:var(--muted);border-color:var(--line);cursor:default}
+#facultyEnrollStatus:empty{display:none}
 .reset-order-btn:active{transform:translateY(1px)}
 
 .footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:22px;line-height:1.5}
@@ -968,6 +970,58 @@ body.move-mode .card{cursor:pointer}
 @media(prefers-reduced-motion:reduce){:root[data-valentine] .logo{animation:none!important;transform:none;filter:none}}
 @media print{.valentine-art{display:none!important}:root[data-valentine] .logo{animation:none!important}}
 
+
+/* HALLOWEEN — 31 ottobre. Illustrazione senza risorse esterne, decorazioni non interattive. */
+.halloween-logo,.halloween-art{display:none;pointer-events:none}
+:root[data-halloween]{--season-left:#271936;--season-right:#51405f;--season-title:#fff6e8;--season-copy:#f3e5f5;--season-border:#9b6a75;--season-veil:#27193666}
+:root[data-theme="dark"][data-halloween]{--season-left:#150f23;--season-right:#302440;--season-border:#674c79;--season-veil:#150f2380}
+:root[data-halloween] .hero{min-height:214px;background:linear-gradient(112deg,var(--season-left),var(--season-right))}
+:root[data-halloween] .hero-copy{width:53%;flex:0 1 53%}
+:root[data-halloween] .hero h2{color:#ffd69c;text-shadow:0 2px 9px #0005}
+:root[data-halloween] .hero::after{background:linear-gradient(90deg,var(--season-left) 0%,var(--season-left) 24%,var(--season-veil) 47%,transparent 68%)}
+:root[data-halloween] #snowPage{z-index:1;pointer-events:none}
+:root[data-halloween] .sync-header{z-index:20}
+:root[data-halloween] .logo{background:none;box-shadow:none;border-radius:0;overflow:visible;animation:none;color:#ffefb0;text-shadow:0 0 5px #ffb82c,0 1px 2px #5c280a}
+:root[data-halloween] .logo::after{display:none;animation:none}
+:root[data-halloween] .halloween-logo{display:block;position:absolute;inset:0;z-index:0;filter:drop-shadow(0 2px 2px #60290740)}
+.halloween-logo .pumpkin{position:absolute;inset:19% 1% 4%;border-radius:43% 43% 42% 42% / 48% 48% 52% 52%;background:radial-gradient(ellipse at 42% 22%,#ffa468,#f67823 54%,#b84416 100%);box-shadow:inset 0 0 0 1px #b84915}
+.halloween-logo .pumpkin::before,.halloween-logo .pumpkin::after{content:"";position:absolute;top:-2%;bottom:-1%;width:44%;border-radius:48%;background:linear-gradient(100deg,#dc5a21,#ff982d 34%,#ffb24c 50%,#e26418 100%);box-shadow:inset 1px 0 #90340b42}
+.halloween-logo .pumpkin::before{left:10%;transform:rotate(-5deg)}
+.halloween-logo .pumpkin::after{right:10%;transform:rotate(5deg)}
+.halloween-logo .pumpkin-stem{position:absolute;width:18%;height:28%;left:44%;top:0;background:linear-gradient(90deg,#2c5b36,#7c9a50);border-radius:70% 20% 20% 15%;transform:rotate(15deg)}
+.halloween-logo .pumpkin-eyes{position:absolute;z-index:2;left:25%;right:25%;top:37%;height:14%;display:flex;justify-content:space-between}
+.halloween-logo .pumpkin-eyes i{width:35%;height:100%;background:#54200e;clip-path:polygon(50% 0,100% 100%,0 100%)}
+:root[data-halloween] .logo-letter{position:relative;z-index:1;font-size:.86em;transform:translateY(15%);color:#55210b;text-shadow:0 0 3px #ffd85d}
+:root[data-halloween] .halloween-art{display:block;position:absolute;inset:0 0 0 auto;width:63%;height:100%;z-index:0;overflow:hidden;background:radial-gradient(ellipse at 70% 32%,#8c6790 0%,#584569 29%,#382b49 58%,transparent 86%);mask-image:linear-gradient(90deg,transparent 0%,black 23%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,black 23%)}
+:root[data-theme="dark"][data-halloween] .halloween-art{background:radial-gradient(ellipse at 70% 32%,#685475 0%,#3a304f 34%,#251e39 64%,transparent 88%)}
+.halloween-moon{position:absolute;right:11%;top:9%;height:57%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 27%,#fff5cf 0%,#ffdc9c 52%,#e99863 100%);box-shadow:0 0 24px #ffc28288,0 0 58px #efb47f44;opacity:.97}
+.halloween-moon::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:.34;background:radial-gradient(ellipse at 33% 29%,#c68d78 0 9%,transparent 10%),radial-gradient(ellipse at 68% 63%,#b67d75 0 14%,transparent 15%),radial-gradient(ellipse at 26% 74%,#cd9470 0 8%,transparent 9%),radial-gradient(ellipse at 73% 26%,#cd9470 0 6%,transparent 7%)}
+.halloween-stars{position:absolute;inset:0;background:radial-gradient(circle at 28% 15%,#ffe8cd 0 1px,transparent 2px),radial-gradient(circle at 49% 10%,#ffe8cd 0 1px,transparent 2px),radial-gradient(circle at 92% 18%,#ffe8cd 0 1.5px,transparent 2px),radial-gradient(circle at 40% 42%,#eee5ff 0 1px,transparent 2px),radial-gradient(circle at 83% 75%,#ffe6c1 0 1px,transparent 2px),radial-gradient(circle at 16% 39%,#e1c0ee 0 1px,transparent 2px)}
+.halloween-fog{position:absolute;left:0;right:-15%;bottom:16%;height:34%;background:radial-gradient(ellipse at 32% 50%,#c9b2df42,transparent 66%),radial-gradient(ellipse at 70% 70%,#d1a5d244,transparent 65%);animation:hwFog 24s ease-in-out infinite alternate}
+@keyframes hwFog{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+.halloween-hill{position:absolute;inset:auto -12% -30% -10%;height:57%;background:#20192c;border-radius:48% 55% 0 0;transform:rotate(-5deg)}
+.halloween-hill.rear{inset:auto -12% -17% -10%;height:54%;background:#382941;transform:rotate(7deg)}
+.halloween-house{position:absolute;bottom:22%;right:19%;width:20%;height:51%;background:#1b1429;clip-path:polygon(0 100%,0 51%,13% 51%,13% 27%,8% 27%,28% 3%,48% 27%,42% 27%,42% 51%,58% 51%,58% 34%,54% 34%,76% 10%,98% 34%,92% 34%,92% 100%);filter:drop-shadow(0 2px 2px #120d20)}
+.halloween-house::before{content:"";position:absolute;left:23%;top:33%;width:11%;height:16%;border-radius:45% 45% 0 0;background:#fbc76e;box-shadow:0 0 6px #ffc54d}
+.halloween-house::after{content:"";position:absolute;left:68%;top:43%;width:12%;height:17%;border-radius:45% 45% 0 0;background:#fbc76e;box-shadow:0 0 6px #ffc54d}
+.halloween-tree{position:absolute;right:-1%;bottom:8%;width:23%;height:92%;background:#1b1429;clip-path:polygon(48% 100%,66% 100%,59% 61%,70% 44%,96% 33%,100% 30%,74% 36%,83% 15%,77% 21%,60% 41%,56% 26%,62% 7%,55% 13%,51% 31%,38% 18%,17% 12%,34% 25%,47% 47%,43% 61%,28% 42%,6% 37%,22% 47%,44% 73%)}
+.halloween-ghost{position:absolute;left:var(--x);top:var(--y);height:var(--h);aspect-ratio:.86;transform:translate(-50%,-50%);animation:hwFloat var(--float) ease-in-out var(--delay) infinite;filter:drop-shadow(0 0 9px #e6ddff66)}
+.halloween-ghost::before{content:"";position:absolute;inset:0;background:linear-gradient(150deg,#fff8ebdc 0%,#e8e4f6c4 48%,#bdb3df82 90%);border-radius:48% 48% 11% 11%;clip-path:polygon(0 42%,4% 22%,14% 10%,29% 3%,50% 0,71% 3%,86% 10%,96% 22%,100% 42%,100% 100%,82% 86%,67% 100%,50% 86%,33% 100%,18% 86%,0 100%)}
+.halloween-ghost .ghost-eyes{position:absolute;display:flex;justify-content:space-between;left:26%;right:26%;top:31%;height:17%;color:#ffc361}
+.halloween-ghost .ghost-eyes i{width:29%;height:100%;border-radius:50%;background:#322647;box-shadow:inset 0 0 2px #160e24;animation:hwEyes 7.3s ease-in-out var(--delay) infinite}
+.halloween-ghost .ghost-mouth{position:absolute;width:12%;height:13%;left:44%;top:54%;border-radius:45%;background:#534463a8}
+@keyframes hwFloat{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}50%{transform:translate(-50%,calc(-50% - 12px)) rotate(5deg)}}
+@keyframes hwEyes{0%,20%,100%{background:#33243f;box-shadow:none;transform:scaleY(1)}32%,66%{background:#fff1b1;box-shadow:0 0 4px #ffe4a0,0 0 11px #ffad53;transform:scaleY(1)}77%{background:#452c4b;box-shadow:none;transform:scaleY(.13)}85%{background:#33243f;box-shadow:none;transform:scaleY(1)}}
+.halloween-hidden-eyes{position:absolute;left:var(--x);top:var(--y);width:clamp(14px,3vw,34px);display:flex;gap:22%;opacity:.03;animation:hwPeek 8.7s ease-in-out var(--delay) infinite;z-index:1}
+.halloween-hidden-eyes i{width:39%;aspect-ratio:1.55;border-radius:60% 30% 60% 30%;background:#ffdf95;box-shadow:0 0 8px #fbb850;transform:rotate(14deg)}
+.halloween-hidden-eyes i+i{transform:scaleX(-1) rotate(14deg)}
+@keyframes hwPeek{0%,15%,100%{opacity:.04}30%,54%{opacity:.95}65%{opacity:.07}72%{opacity:.65}84%{opacity:.04}}
+@media(max-width:650px){:root[data-halloween] .hero{min-height:196px}:root[data-halloween] .hero-copy{width:53%;flex-basis:53%}:root[data-halloween] .halloween-art{width:61%}}
+@media(max-width:520px){:root[data-halloween] .hero{min-height:194px;padding:14px 13px}:root[data-halloween] .hero-copy{width:55%;flex-basis:55%}:root[data-halloween] .hero h2{font-size:clamp(1rem,4vw,1.3rem)}:root[data-halloween] .hero p{font-size:.77rem;line-height:1.35}:root[data-halloween] .halloween-art{width:65%}:root[data-halloween] .hero::after{background:linear-gradient(90deg,var(--season-left) 0%,var(--season-left) 30%,var(--season-veil) 48%,transparent 73%)}}
+@media(orientation:landscape) and (max-height:560px){:root[data-halloween] .hero{min-height:132px;padding:12px 15px}}
+@media(prefers-reduced-motion:reduce){.halloween-art *{animation:none!important}.halloween-ghost .ghost-eyes i{background:#ffe5a0;box-shadow:0 0 5px #fbb850}.halloween-hidden-eyes{opacity:.7}}
+@media print{.halloween-art{display:none!important}:root[data-halloween] .hero{background:var(--panel);color:var(--ink);min-height:0}:root[data-halloween] .hero-copy{width:100%;flex:auto}:root[data-halloween] .hero h2{color:inherit;text-shadow:none}:root[data-halloween] .hero p{color:var(--muted)}}
+
 </style>
 </head>
 <body>
@@ -981,7 +1035,7 @@ body.move-mode .card{cursor:pointer}
   <header class="sync-header">
     <div class="topbar">
       <div class="brand">
-        <div class="logo-wrap"><div class="logo"><svg class="valentine-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="maritanoHeart" x1="0" x2=".35" y1="0" y2="1"><stop stop-color="#f65a78"/><stop offset="1" stop-color="#ba163d"/></linearGradient></defs><path d="M32 58C27 53 4 38 3 22 2 7 20 1 32 15 44 1 62 7 61 22 60 38 37 53 32 58Z" fill="url(#maritanoHeart)"/><path d="M8 20C8 10 20 6 26 13" fill="none" stroke="#ffb5c3" stroke-width="2.3" stroke-linecap="round" opacity=".65"/></svg><span class="logo-letter">M</span></div>
+        <div class="logo-wrap"><div class="logo"><svg class="valentine-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="maritanoHeart" x1="0" x2=".35" y1="0" y2="1"><stop stop-color="#f65a78"/><stop offset="1" stop-color="#ba163d"/></linearGradient></defs><path d="M32 58C27 53 4 38 3 22 2 7 20 1 32 15 44 1 62 7 61 22 60 38 37 53 32 58Z" fill="url(#maritanoHeart)"/><path d="M8 20C8 10 20 6 26 13" fill="none" stroke="#ffb5c3" stroke-width="2.3" stroke-linecap="round" opacity=".65"/></svg><span class="halloween-logo" aria-hidden="true"><span class="pumpkin-stem"></span><span class="pumpkin"></span><span class="pumpkin-eyes"><i></i><i></i></span></span><span class="logo-letter">M</span></div>
           <svg class="santa-hat" viewBox="0 0 64 44" aria-hidden="true" focusable="false">
             <g transform="rotate(-13 32 24)">
               <path d="M12 30C15 19 21 5 35 5c12 0 17 10 18 18l-8 3c-3-7-6-9-10-9l7 15z" fill="#b91c2d" stroke="#861322" stroke-width="1.2" stroke-linejoin="round"/>
@@ -1029,7 +1083,7 @@ body.move-mode .card{cursor:pointer}
         <button type="button" class="sync-status syncing" id="syncStatus" aria-label="Sincronizzazione documenti in corso" title="Sincronizzazione documenti in corso" aria-busy="true" disabled>
           <span class="sync-dot" aria-hidden="true"></span>
         </button>
-        <button class="iconbtn" id="notificationBtn" aria-label="Notifiche sostituzioni" title="Notifiche sostituzioni" style="position:relative">🔔<span id="notificationBadge" hidden style="position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:20px;background:#d32f2f;color:white;font-size:11px">1</span></button>
+        <button class="iconbtn" id="notificationBtn" aria-label="Notifiche e verifica docente" title="Notifiche e verifica docente" style="position:relative">🔔<span id="notificationBadge" hidden style="position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:20px;background:#d32f2f;color:white;font-size:11px">1</span></button>
         <button class="iconbtn" id="themeBtn" aria-label="Cambia tema" title="Giorno / Notte">🌙</button>
         <button class="iconbtn" id="infoBtn" aria-label="Informazioni" title="Informazioni">ⓘ</button>
       </div>
@@ -1046,8 +1100,8 @@ body.move-mode .card{cursor:pointer}
   <aside class="sub-notification-invite" id="subNotificationInvite" aria-label="Invito alle notifiche" hidden>
     <span aria-hidden="true" style="font-size:1.7rem">🔔</span>
     <div class="invite-copy">
-      <strong>Non perderti le sostituzioni!</strong>
-      <p>Attiva gli avvisi di MARITANINO! per essere informato quando viene aggiornato il PDF, anche ad app chiusa. Il servizio usa OneSignal; non richiede un account personale e non riceve il contenuto del PDF.</p>
+      <strong>Non perderti gli aggiornamenti!</strong>
+      <p>Attiva gli avvisi di MARITANINO! per essere informato quando vengono aggiornati le sostituzioni o l’orario generale, anche ad app chiusa. Il servizio usa OneSignal; non richiede un account personale e non riceve il contenuto dei PDF.</p>
     </div>
     <div class="invite-actions">
       <button type="button" class="invite-activate" id="subInviteActivate">Attiva notifiche</button>
@@ -1128,6 +1182,13 @@ body.move-mode .card{cursor:pointer}
       <h2 id="seasonalHeroTitle">Tutta la Maritano in un posto solo.</h2>
       <p>Strumenti, organizzazione, servizi istituzionali, materiali e risorse del plesso, raccolti in una Home unica e facile da consultare.</p>
     </div>
+    <div class="halloween-art" aria-hidden="true">
+  <div class="halloween-stars"></div><div class="halloween-moon"></div><div class="halloween-hill rear"></div><div class="halloween-house"></div><div class="halloween-tree"></div><div class="halloween-fog"></div><div class="halloween-hill"></div>
+  <div class="halloween-ghost" style="--x:53%;--y:56%;--h:39%;--float:5.7s;--delay:-1s"><span class="ghost-eyes"><i></i><i></i></span><span class="ghost-mouth"></span></div>
+  <div class="halloween-ghost" style="--x:81%;--y:43%;--h:27%;--float:6.5s;--delay:-3.8s"><span class="ghost-eyes"><i></i><i></i></span><span class="ghost-mouth"></span></div>
+  <div class="halloween-ghost" style="--x:96%;--y:71%;--h:23%;--float:7s;--delay:-5.2s"><span class="ghost-eyes"><i></i><i></i></span><span class="ghost-mouth"></span></div>
+  <span class="halloween-hidden-eyes" style="--x:37%;--y:79%;--delay:-2s"><i></i><i></i></span><span class="halloween-hidden-eyes" style="--x:71%;--y:85%;--delay:-6s"><i></i><i></i></span><span class="halloween-hidden-eyes" style="--x:92%;--y:89%;--delay:-4s"><i></i><i></i></span>
+</div>
     <svg class="valentine-art" viewBox="0 0 1000 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="valRoseSky" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#66132e"/><stop offset=".58" stop-color="#982c48"/><stop offset="1" stop-color="#3b172d"/></linearGradient>
@@ -2009,17 +2070,25 @@ body.move-mode .card{cursor:pointer}
 <div class="sheet" id="notificationSheet">
   <div class="sheetbox">
     <div class="sheethead">
-      <h3>🔔 Notifiche sostituzioni</h3>
+      <h3>🔔 Notifiche</h3>
       <button class="close" data-close="notificationSheet" aria-label="Chiudi">×</button>
     </div>
-    <p id="notificationDocState" role="status">Controllo aggiornamenti…</p>
+    <section aria-labelledby="facultyHeading">
+      <strong id="facultyHeading">Comunicazioni ai docenti</strong>
+      <p>Per ricevere gli avvisi su questo dispositivo, accedi con l’account Google del gruppo docenti. Il registro assocerà la tua email all’identificativo delle notifiche.</p>
+      <button class="reset-order-btn" id="facultyEnrollBtn" type="button" aria-describedby="facultyEnrollStatus" disabled>Verifica account docente</button>
+      <p id="facultyEnrollStatus" role="status"></p>
+    </section>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <p id="notificationDocState" role="status">Sostituzioni: controllo aggiornamenti…</p>
     <button class="reset-order-btn" id="notificationOpenPdf">Apri sostituzioni aggiornate</button>
-    <p><strong>Badge sull’icona:</strong> indica con 1 che il PDF non è ancora stato aperto dopo l’aggiornamento. Si azzera quando lo apri o lo segni come visto.</p>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <p id="notificationOrarioState" role="status">Orario generale: controllo aggiornamenti…</p>
+    <button class="reset-order-btn" id="notificationOpenOrario">Apri orario generale</button>
+    <p><strong>Badge sull’icona:</strong> indica con 1 che almeno uno dei due PDF è da consultare. Si azzera quando entrambi sono stati aperti o segnati come visti.</p>
     <p id="notificationMode">Il badge si aggiorna durante la sincronizzazione dell’app. Le notifiche ad app chiusa richiedono l’attivazione del servizio push.</p>
     <button class="reset-order-btn" id="notificationToggle">Attiva badge</button>
     <p id="notificationStatus" role="status" aria-live="polite"></p>
-    <button class="reset-order-btn" id="facultyEnrollBtn" type="button" hidden>Verifica account docente</button>
-    <p id="facultyEnrollStatus" role="status"></p>
     <p>Su iPhone/iPad apri MARITANINO dalla schermata Home e consenti le notifiche. I badge dipendono anche dal sistema e dalle sue impostazioni. Non occorre registrarsi a OneSignal.</p>
   </div>
 </div>
@@ -2037,7 +2106,7 @@ body.move-mode .card{cursor:pointer}
     <p><strong>Visualizzazione</strong>: l’interfaccia è progettata per adattarsi a smartphone, tablet e PC, sia in verticale sia in orizzontale. Il tema Giorno/Notte viene scelto automaticamente in base all’orario del dispositivo e può essere cambiato manualmente con il pulsante in alto.</p>
     <p><strong>Ordine personalizzato</strong>: tieni premuta una tessera per circa mezzo secondo. Quando si evidenzia, tocca la tessera davanti alla quale vuoi inserirla. STRUMENTI, ORGANIZZAZIONE e SERVIZI ISTITUZIONALI si possono riordinare separatamente. L’ordine viene salvato solo su questo dispositivo.</p>
     <p><strong>Documenti nuovi e aggiornati</strong>: un punto luminoso arancione segnala i documenti riservati mai aperti su questo dispositivo (<strong>NUOVO</strong>) o modificati dopo l’ultima apertura (<strong>AGGIORNATO</strong>). Quando apri il documento, l’avviso scompare. L’arancione è riservato a questi avvisi e la memoria resta solo su questo dispositivo.</p>
-    <p><strong>Notifiche sostituzioni</strong>: tocca la campanella in alto per vedere lo stato del PDF e attivare il badge sull’icona. Il badge riguarda soltanto le sostituzioni.</p>
+    <p><strong>Notifiche sostituzioni e orario</strong>: tocca la campanella in alto per vedere lo stato dei due PDF e attivare il badge sull’icona. Il badge rimane attivo finché almeno uno dei due documenti è da consultare.</p>
     <p><strong>Sincronizzazione documenti</strong>: il puntino in alto lampeggia durante il controllo, diventa verde al termine e rosso se il controllo non riesce. Toccalo per aggiornare subito o riprovare, senza attendere il controllo automatico. Un breve “pling” conferma il controllo riuscito; il browser può richiedere un primo tocco per abilitare l’audio. I documenti già segnati come letti restano tali.</p>
     <button class="reset-order-btn" id="resetOrderBtn">↺ Ripristina ordine originale</button>
 
@@ -2376,13 +2445,12 @@ function loadSeenDocuments(){
 
 let DOC_SEEN=loadSeenDocuments();
 
-/* Il badge esterno riguarda il solo PDF delle sostituzioni; gli avvisi
+/* Il badge esterno riguarda sostituzioni e orario generale; gli avvisi
    degli altri documenti restano nel sistema interno già esistente. */
 const SUB_BADGE_PREF="maritanino-sub-badge-v1";
 const SUB_PUSH_APP_ID="cc1b8a47-6983-47a8-b36f-1ce10b20006a"; // Identificativo pubblico OneSignal.
 let subBadgeEnabled=false;
 try{subBadgeEnabled=localStorage.getItem(SUB_BADGE_PREF)==="on";}catch(e){}
-// Inserire l'URL /exec del progetto di verifica separato dopo il collaudo.
 const FACULTY_ENROLL_URL="https://script.google.com/macros/s/AKfycbw3rNAhxXEEqUNOcs5AWzPcfmlzQIvWH3gjUNEvQI25CSjb6rsSq9SgfGu5aJ4vbwaHdg/exec";
 let subPushSDK=null;
 let subPushLoading=false;
@@ -2424,41 +2492,77 @@ function setSubIconBadge(n){
   }catch(e){}
 }
 function syncSubstitutionBadge(){
-  const id=DOC_ID_BY_KEY.sostituzioni;
-  const meta=DOC_META_BY_ID[id];
-  const valid=!!meta && !meta.errore && Number.isFinite(Date.parse(meta.aggiornato));
-  const unread=valid && !!documentStateForId(id);
+  const watched=[
+    {key:"sostituzioni",label:"Sostituzioni",element:"notificationDocState"},
+    {key:"orarioGenerale",label:"Orario generale",element:"notificationOrarioState"}
+  ].map(item=>{
+    const id=DOC_ID_BY_KEY[item.key];
+    const meta=DOC_META_BY_ID[id];
+    const valid=!!meta && !meta.errore && Number.isFinite(Date.parse(meta.aggiornato));
+    const unread=valid && !!documentStateForId(id);
+    const label=document.getElementById(item.element);
+    if(label){
+      label.textContent=item.label+": "+(valid?(unread?"da consultare · ":"nessun aggiornamento da leggere · ")+formatDocumentUpdate(meta.aggiornato):"aggiornamento non ancora verificato.");
+    }
+    return {valid,unread};
+  });
+  const unread=watched.some(item=>item.unread);
+  const allValid=watched.every(item=>item.valid);
   const marker=document.getElementById("notificationBadge");
-  const label=document.getElementById("notificationDocState");
-  if(marker && valid) marker.hidden=!unread;
-  if(label){
-    label.textContent=valid ? (unread?"Sostituzioni da consultare · ":"Nessun aggiornamento da leggere · ")+formatDocumentUpdate(meta.aggiornato) : "Aggiornamento non ancora verificato.";
+  if(marker){
+    if(unread)marker.hidden=false;
+    else if(allValid && DOC_SYNC_STATE==="ready")marker.hidden=true;
   }
-  // Non cancellare un badge ricevuto in precedenza se il controllo è incompleto.
-  if(!subBadgeEnabled) return;
-  if(DOC_SYNC_STATE==="ready" && valid) setSubIconBadge(unread?1:0);
+  if(!subBadgeEnabled || DOC_SYNC_STATE!=="ready")return;
+  if(unread)setSubIconBadge(1);
+  else if(allValid)setSubIconBadge(0);
 }
+function facultySubscriptionId(){
+  const sub=subPushSDK?.User?.PushSubscription;
+  return sub?.optedIn && typeof sub.id==="string" &&
+    /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(sub.id) ? sub.id : "";
+}
+function refreshFacultyEnrollment(){
+  const ready=!!facultySubscriptionId();
+  document.getElementById("facultyEnrollBtn").disabled=!ready || !navigator.onLine;
+  document.getElementById("facultyEnrollStatus").textContent=
+    !navigator.onLine?"Per verificare l’account serve una connessione a Internet.":
+    ready?"":subPushLoading?"Controllo delle notifiche…":
+    subPushSDK?.User?.PushSubscription?.optedIn?"Attendo l’identificativo del dispositivo. Se l’attesa continua, riapri il pannello.":
+    "Attiva prima le notifiche dal pulsante più in basso.";
+}
+document.getElementById("facultyEnrollBtn").addEventListener("click",()=>{
+  const id=facultySubscriptionId();
+  refreshFacultyEnrollment();
+  if(!id || !navigator.onLine)return;
+  const url=new URL(FACULTY_ENROLL_URL);
+  if(url.origin!=="https://script.google.com" || !/^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname))return;
+  url.searchParams.set("subscriptionId",id);
+  window.open(url.href,"_blank","noopener,noreferrer");
+});
+window.addEventListener("online",refreshFacultyEnrollment);
+window.addEventListener("offline",refreshFacultyEnrollment);
 function refreshNotificationControls(message){
+  refreshFacultyEnrollment();
   const btn=document.getElementById("notificationToggle");
   const status=document.getElementById("notificationStatus");
   const mode=document.getElementById("notificationMode");
   if(!btn || !status || !mode)return;
   if(SUB_PUSH_APP_ID){
-    mode.textContent="Avvisi push anche ad app chiusa quando il monitoraggio automatico è abilitato. OneSignal gestisce l’iscrizione del dispositivo; non riceve il contenuto del PDF. Puoi disattivare gli avvisi in qualsiasi momento.";
+    mode.textContent="Avvisi push per sostituzioni e orario generale anche ad app chiusa quando il relativo monitoraggio automatico è abilitato. OneSignal gestisce l’iscrizione del dispositivo; non riceve il contenuto dei PDF. Puoi disattivare gli avvisi in qualsiasi momento.";
     btn.textContent=subPushLoading?"Connessione…":!subPushSDK?"Configura notifiche":subPushSDK.User.PushSubscription.optedIn?"Disattiva notifiche":"Attiva notifiche";
     btn.disabled=subPushLoading;
   }else{
     btn.textContent=subBadgeEnabled?"Disattiva badge":"Attiva badge";
     btn.disabled=false;
   }
-  const enrollment=document.getElementById("facultyEnrollBtn");
-  if(enrollment)enrollment.hidden=!(FACULTY_ENROLL_URL && subPushSDK?.User?.PushSubscription?.optedIn && subPushSDK?.User?.PushSubscription?.id);
   status.textContent=message || (subBadgeEnabled?"Badge abilitato su questo dispositivo.":"Badge non abilitato.");
 }
 function openSubNotificationSheet(){
   document.getElementById("notificationSheet").classList.add("active");
   syncSubstitutionBadge();
   refreshNotificationControls();
+  if(navigator.onLine)loadSubPushSDK();
 }
 function loadSubPushSDK(){
   if(!SUB_PUSH_APP_ID || subPushLoading || subPushSDK)return;
@@ -2496,21 +2600,14 @@ function loadSubPushSDK(){
   script.onerror=()=>{subPushLoading=false;refreshNotificationControls("Impossibile collegarsi al servizio push.");script.remove();};
   document.head.appendChild(script);
 }
-document.getElementById("facultyEnrollBtn").addEventListener("click",()=>{
-  const sid=subPushSDK?.User?.PushSubscription?.id;
-  if(!FACULTY_ENROLL_URL || !sid || !subPushSDK.User.PushSubscription.optedIn){
-    document.getElementById("facultyEnrollStatus").textContent="Attiva prima le notifiche su questo dispositivo.";
-    return;
-  }
-  const url=new URL(FACULTY_ENROLL_URL);
-  if(url.origin!=="https://script.google.com" || !url.pathname.endsWith("/exec"))return;
-  url.searchParams.set("subscriptionId",sid);
-  window.open(url.toString(),"_blank","noopener,noreferrer");
-});
 document.getElementById("notificationBtn").addEventListener("click",openSubNotificationSheet);
 document.getElementById("notificationOpenPdf").addEventListener("click",()=>{
   document.getElementById("notificationSheet").classList.remove("active");
   document.querySelector('.submenu-link[data-link-key="sostituzioni"]')?.click();
+});
+document.getElementById("notificationOpenOrario").addEventListener("click",()=>{
+  document.getElementById("notificationSheet").classList.remove("active");
+  document.querySelector('.submenu-link[data-link-key="orarioGenerale"]')?.click();
 });
 document.getElementById("notificationToggle").addEventListener("click",async()=>{
   if(SUB_PUSH_APP_ID){
@@ -2545,8 +2642,14 @@ if("serviceWorker" in navigator){
     if(event.data?.type==="maritanino-sub-update" && !document.hidden)loadDocumentMetadata();
   });
 }
-if(new URLSearchParams(location.search).get("notifica")==="sostituzioni"){
-  window.addEventListener("load",()=>{openSubNotificationSheet();loadDocumentMetadata();});
+if(["sostituzioni","orario"].includes(new URLSearchParams(location.search).get("notifica"))){
+  window.addEventListener("load",()=>{
+    openSubNotificationSheet();
+    if(new URLSearchParams(location.search).get("notifica")==="orario"){
+      document.getElementById("notificationOpenOrario")?.focus({preventScroll:true});
+    }
+    loadDocumentMetadata();
+  });
 }
 
 
@@ -3369,7 +3472,8 @@ if ("serviceWorker" in navigator) {
     { effect: 'christmas', from: '12-24', to: '01-06' },
     { effect: 'carnival', from: '01-07', to: '02-09' },
     { effect: 'valentine', from: '02-14', to: '02-14' },
-    { effect: 'school-start', from: '09-01', to: '09-01' }
+    { effect: 'school-start', from: '09-01', to: '09-01' },
+    { effect: 'halloween', from: '10-31', to: '10-31' }
   ];
 
   // Meeus, Astronomical Algorithms, 2a ed., cap. 27.
@@ -3445,6 +3549,7 @@ if ("serviceWorker" in navigator) {
   let active = false;
   let carnival = false;
   let valentine = false;
+  let halloween = false;
   let spring = false;
   let schoolStart = false;
   const schoolColors = ["#e77722","#2786c6","#8652c7","#269d79","#d94c72","#e4af39"];
@@ -3481,6 +3586,17 @@ if ("serviceWorker" in navigator) {
     scene.context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     const area = width * height;
+    if (halloween) {
+      const count=isBanner?Math.max(12,Math.min(30,Math.round(area/8500))):Math.max(30,Math.min(80,Math.round(area/19000)));
+      scene.flakes=Array.from({length:count},(_,index)=>({
+        x:between(0,width+80),y:between(12,Math.max(13,height-12)),
+        radius:between(isBanner?5:6,isBanner?12:15),
+        direction:index%4===0?-1:1,speed:between(28,78),
+        alpha:between(.5,.85),phase:between(0,fullTurn),pulse:between(.55,1.35),
+        sway:between(8,24)
+      }));
+      return;
+    }
     if (schoolStart) {
       const count=isBanner?Math.max(9,Math.min(30,Math.round(area/6800))):Math.max(26,Math.min(100,Math.round(area/10500)));
       scene.flakes=Array.from({length:count},(_,index)=>({
@@ -3594,9 +3710,44 @@ if ("serviceWorker" in navigator) {
     ctx.restore();
   }
 
+  // Volo orizzontale, battito indipendente per ogni pipistrello e profilo alare a festoni.
+  function paintBats(ctx,scene,isBanner) {
+    const {width,height}=scene;
+    const dark=root.dataset.theme==='dark';
+    for(const bat of scene.flakes){
+      const span=width+80;
+      const travel=bat.x+seconds*bat.speed*bat.direction;
+      const x=((travel%span)+span)%span-40;
+      const y=bat.y+Math.sin(bat.phase+seconds*bat.pulse)*bat.sway;
+      const flap=Math.sin(bat.phase+seconds*(8+bat.pulse*3));
+      const r=bat.radius;
+      const strength=isBanner?Math.max(.20,Math.min(1,.22+(x-copyEdge+52)/85)):(dark?.55:.32);
+      ctx.save();ctx.translate(x,y);
+      ctx.rotate(.18*Math.sin(bat.phase+seconds*bat.pulse)*bat.direction);
+      ctx.globalAlpha=bat.alpha*strength;ctx.scale(r/10,r/10);
+      ctx.fillStyle=isBanner?'#181227':dark?'#b9a2c9':'#503450';
+      ctx.strokeStyle=isBanner?'#b6a0cf':'transparent';ctx.lineWidth=.42;
+      for(const side of [-1,1]){
+        ctx.save();ctx.scale(side*(.76+.24*Math.abs(flap)),1);
+        ctx.beginPath();ctx.moveTo(0,1.2);
+        ctx.quadraticCurveTo(3,-3-2.8*flap,10,-4-4.5*flap);
+        ctx.quadraticCurveTo(8.7,0-1.6*flap,8.4,4+1.4*flap);
+        ctx.quadraticCurveTo(6,1+flap,5.4,5.9);
+        ctx.quadraticCurveTo(3.1,3.8,2.1,7);
+        ctx.lineTo(0,3.6);ctx.closePath();ctx.fill();if(isBanner)ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath();ctx.moveTo(-2.2,-1);ctx.lineTo(-2,-5.7);ctx.lineTo(-.5,-3.3);
+      ctx.quadraticCurveTo(0,-3.6,.5,-3.3);ctx.lineTo(2,-5.7);ctx.lineTo(2.2,-1);
+      ctx.quadraticCurveTo(2.6,2.4,0,6);ctx.quadraticCurveTo(-2.6,2.4,-2.2,-1);ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function paint(scene, isBanner) {
     const { context: ctx, width, height } = scene;
     ctx.clearRect(0, 0, width, height);
+    if(halloween){paintBats(ctx,scene,isBanner);return;}
     ctx.fillStyle = ctx.strokeStyle = ink;
     ctx.lineCap = 'round';
     for (const flake of scene.flakes) {
@@ -3759,14 +3910,17 @@ if ("serviceWorker" in navigator) {
     root.toggleAttribute('data-school-finale', effect === 'school-finale');
     const nextCarnival = effect === 'carnival';
     const nextValentine = effect === 'valentine';
+    const nextHalloween = effect === 'halloween';
     const nextSpring = effect === 'spring';
     const nextSchoolStart = effect === 'school-start';
-    if (nextCarnival !== carnival || nextValentine !== valentine || nextSpring !== spring || nextSchoolStart !== schoolStart) {
+    if (nextCarnival !== carnival || nextValentine !== valentine || nextHalloween !== halloween || nextSpring !== spring || nextSchoolStart !== schoolStart) {
       page.width = banner.width = 0;
       seconds = 0;
     }
     carnival = nextCarnival;
     valentine = nextValentine;
+    halloween = nextHalloween;
+    root.toggleAttribute('data-halloween', halloween);
     spring = nextSpring;
     schoolStart = nextSchoolStart;
     root.toggleAttribute('data-school-start', schoolStart);
@@ -3776,8 +3930,9 @@ if ("serviceWorker" in navigator) {
     heroTitle.textContent = (now.getMonth() === 6 || now.getMonth() === 7) ? 'Buone vacanze, MARITANINO!' :
       effect === 'school-finale' ? 'Ultimo giorno di scuola!' :
       schoolStart ? 'Pronti a ripartire?' :
+      halloween ? 'Buon Halloween, MARITANINO!' :
       carnival && now.getMonth() === 0 && now.getDate() === 7 ? 'Welcome back, MARITANINO!' : normalHeroTitle;
-    active = (winter || carnival || valentine || spring || schoolStart) && !!page.context && !!banner.context;
+    active = (winter || carnival || valentine || halloween || spring || schoolStart) && !!page.context && !!banner.context;
     page.canvas.hidden = !active;
     banner.canvas.hidden = !active;
     refreshDrawing();
