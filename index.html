@@ -2072,10 +2072,9 @@ body.move-mode .card{cursor:pointer}
 <div class="sheet" id="notificationSheet">
   <div class="sheetbox">
     <div class="sheethead">
-      <h3 id="notificationHeading" style="touch-action:manipulation;-webkit-user-select:none;user-select:none">🔔 Notifiche sostituzioni e orario</h3>
+      <h3>🔔 Notifiche sostituzioni e orario</h3>
       <button class="close" data-close="notificationSheet" aria-label="Chiudi">×</button>
     </div>
-    <div id="pilotHint" role="status" style="font-weight:700;text-align:center"></div>
     <section id="facultyPilot" hidden aria-labelledby="facultyHeading">
       <strong id="facultyHeading">Comunicazioni ai docenti</strong>
       <p id="facultyHelp">Per ricevere gli avvisi su questo dispositivo, accedi con l’account Google del gruppo docenti. Il registro assocerà la tua email all’identificativo delle notifiche.</p>
@@ -2526,7 +2525,10 @@ function facultySubscriptionId(){
     /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(sub.id) ? sub.id : "";
 }
 // Filtro di visibilità per il collaudo. L'autorizzazione resta lato server.
-const FACULTY_PILOT_DIGEST="202a9c4281c986d05a7f1cd742a1225bb737b70ee9e82666cddf6c9ac762117c";
+const FACULTY_PILOT_DIGESTS=new Set([
+  "202a9c4281c986d05a7f1cd742a1225bb737b70ee9e82666cddf6c9ac762117c",
+  "1e630c2b9560bbd72ef9363950d7af4f09e2b7fc2e0476df15cdd1fadaedcab3"
+]);
 let facultyRefreshVersion=0;
 let facultyPilotId="";
 async function refreshFacultyEnrollment(){
@@ -2543,7 +2545,7 @@ async function refreshFacultyEnrollment(){
       const data=new TextEncoder().encode("maritanino-pilot-v1:"+id.toLowerCase());
       const digest=await window.crypto.subtle.digest("SHA-256",data);
       const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
-      if(version!==facultyRefreshVersion || id!==facultySubscriptionId() || hex!==FACULTY_PILOT_DIGEST)return;
+      if(version!==facultyRefreshVersion || id!==facultySubscriptionId() || !FACULTY_PILOT_DIGESTS.has(hex))return;
       facultyPilotId=id;
     }catch(e){return;}
   }
@@ -2632,28 +2634,7 @@ function refreshNotificationControls(message){
   }
   status.textContent=message || (subBadgeEnabled?"Badge abilitato su questo dispositivo.":"Badge non abilitato.");
 }
-// Collaudo locale: mostra solo il suffisso dopo cinque tocchi sul titolo.
-let pilotTapCount=0, pilotTapTimer;
-function clearPilotHint(){
-  clearTimeout(pilotTapTimer);
-  pilotTapCount=0;
-  document.getElementById("pilotHint").textContent="";
-}
-document.getElementById("notificationHeading").addEventListener("click",()=>{
-  clearTimeout(pilotTapTimer);
-  if(++pilotTapCount<5){
-    pilotTapTimer=setTimeout(clearPilotHint,3000);
-    return;
-  }
-  pilotTapCount=0;
-  const id=facultySubscriptionId();
-  document.getElementById("pilotHint").textContent=id
-    ?"ID dispositivo · …"+id.slice(-6)
-    :"ID non disponibile. Attendi che le notifiche siano attive e riprova.";
-  pilotTapTimer=setTimeout(clearPilotHint,30000);
-});
 function openSubNotificationSheet(){
-  clearPilotHint();
   document.getElementById("notificationSheet").classList.add("active");
   syncSubstitutionBadge();
   refreshNotificationControls();
@@ -2679,7 +2660,6 @@ function loadSubPushSDK(){
       subPushSDK=OneSignal;
       try{OneSignal.Notifications.setDefaultUrl("https://flavionaretti-commits.github.io/maritanino/?notifica=sostituzioni");}catch(e){}
       OneSignal.User.PushSubscription.addEventListener("change",()=>{
-        clearPilotHint();
         const active=!!OneSignal.User.PushSubscription.optedIn;
         setSubBadgePreference(active);
         if(active)syncSubstitutionBadge();else setSubIconBadge(0);

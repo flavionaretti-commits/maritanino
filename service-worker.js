@@ -1,4 +1,4 @@
-const CACHE_NAME = "maritanino-shell-v45-controllo-dispositivo";
+const CACHE_NAME = "maritanino-shell-v46-collaudo-due-dispositivi";
 const CACHE_PREFIX = "maritanino-";
 
 const APP_SHELL = [
