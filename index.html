@@ -1024,6 +1024,29 @@ body.move-mode .card{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.halloween-art *{animation:none!important}.halloween-ghost .ghost-eyes i{background:#ffe5a0;box-shadow:0 0 5px #fbb850}.halloween-hidden-eyes{opacity:.7}}
 @media print{.halloween-art{display:none!important}:root[data-halloween] .hero{background:var(--panel);color:var(--ink);min-height:0}:root[data-halloween] .hero-copy{width:100%;flex:auto}:root[data-halloween] .hero h2{color:inherit;text-shadow:none}:root[data-halloween] .hero p{color:var(--muted)}}
 
+
+/* Filo di lucine natalizie intorno alla M, dal 23 dicembre al 6 gennaio. */
+.logo-christmas-lights{display:none;pointer-events:none}
+:root[data-christmas-lights] .logo-christmas-lights{
+  display:block;position:absolute;inset:-1.5px;z-index:2;
+  border:1.2px solid #214e36;border-radius:33%;
+  box-sizing:border-box;pointer-events:none;
+}
+.logo-christmas-lights .logo-bulb{
+  position:absolute;left:var(--x);top:var(--y);
+  width:12%;height:12%;min-width:4.5px;min-height:4.5px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#fff 0%,var(--light) 44%,var(--light) 68%,#4a3534 100%);
+  border:.5px solid #ffffff83;
+  box-shadow:0 0 3px var(--light),0 0 7px var(--light);
+  animation:logoFestiveLights var(--duration) ease-in-out var(--delay) infinite;
+}
+@keyframes logoFestiveLights{
+  0%,100%{opacity:.42;filter:brightness(.7);box-shadow:0 0 1px var(--light)}
+  32%,64%{opacity:1;filter:brightness(1.25);box-shadow:0 0 3px var(--light),0 0 9px var(--light)}
+}
+@media(prefers-reduced-motion:reduce){.logo-christmas-lights .logo-bulb{animation:none;opacity:1;filter:none}}
+@media print{.logo-christmas-lights{display:none!important}}
 </style>
 </head>
 <body>
@@ -1038,6 +1061,7 @@ body.move-mode .card{cursor:pointer}
     <div class="topbar">
       <div class="brand">
         <div class="logo-wrap"><div class="logo"><svg class="valentine-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="maritanoHeart" x1="0" x2=".35" y1="0" y2="1"><stop stop-color="#f65a78"/><stop offset="1" stop-color="#ba163d"/></linearGradient></defs><path d="M32 58C27 53 4 38 3 22 2 7 20 1 32 15 44 1 62 7 61 22 60 38 37 53 32 58Z" fill="url(#maritanoHeart)"/><path d="M8 20C8 10 20 6 26 13" fill="none" stroke="#ffb5c3" stroke-width="2.3" stroke-linecap="round" opacity=".65"/></svg><span class="halloween-logo" aria-hidden="true"><span class="pumpkin-stem"></span><span class="pumpkin"></span><span class="pumpkin-eyes"><i></i><i></i></span></span><span class="logo-letter">M</span></div>
+          <span class="logo-christmas-lights" aria-hidden="true"><span class="logo-bulb" style="--x:25%;--y:0%;--light:#ff4855;--duration:4.2s;--delay:-0.00s"></span><span class="logo-bulb" style="--x:50%;--y:0%;--light:#65ee75;--duration:5.1s;--delay:-0.61s"></span><span class="logo-bulb" style="--x:75%;--y:0%;--light:#ffda55;--duration:4.7s;--delay:-1.22s"></span><span class="logo-bulb" style="--x:93%;--y:8%;--light:#55baff;--duration:5.6s;--delay:-1.83s"></span><span class="logo-bulb" style="--x:100%;--y:25%;--light:#ce8aff;--duration:4.2s;--delay:-2.44s"></span><span class="logo-bulb" style="--x:100%;--y:50%;--light:#ff4855;--duration:5.1s;--delay:-3.05s"></span><span class="logo-bulb" style="--x:100%;--y:75%;--light:#65ee75;--duration:4.7s;--delay:-3.66s"></span><span class="logo-bulb" style="--x:92%;--y:93%;--light:#ffda55;--duration:5.6s;--delay:-4.27s"></span><span class="logo-bulb" style="--x:75%;--y:100%;--light:#55baff;--duration:4.2s;--delay:-4.88s"></span><span class="logo-bulb" style="--x:50%;--y:100%;--light:#ce8aff;--duration:5.1s;--delay:-5.49s"></span><span class="logo-bulb" style="--x:25%;--y:100%;--light:#ff4855;--duration:4.7s;--delay:-6.10s"></span><span class="logo-bulb" style="--x:8%;--y:92%;--light:#65ee75;--duration:5.6s;--delay:-6.71s"></span><span class="logo-bulb" style="--x:0%;--y:75%;--light:#ffda55;--duration:4.2s;--delay:-7.32s"></span><span class="logo-bulb" style="--x:0%;--y:50%;--light:#55baff;--duration:5.1s;--delay:-7.93s"></span><span class="logo-bulb" style="--x:0%;--y:25%;--light:#ce8aff;--duration:4.7s;--delay:-8.54s"></span><span class="logo-bulb" style="--x:8%;--y:8%;--light:#ff4855;--duration:5.6s;--delay:-9.15s"></span></span>
           <svg class="santa-hat" viewBox="0 0 64 44" aria-hidden="true" focusable="false">
             <g transform="rotate(-13 32 24)">
               <path d="M12 30C15 19 21 5 35 5c12 0 17 10 18 18l-8 3c-3-7-6-9-10-9l7 15z" fill="#b91c2d" stroke="#861322" stroke-width="1.2" stroke-linejoin="round"/>
@@ -3960,6 +3984,10 @@ if ("serviceWorker" in navigator) {
     const winter = effect === 'snow';
     root.toggleAttribute('data-winter', winter);
     root.toggleAttribute('data-christmas', effect === 'christmas');
+    // Le lucine sono indipendenti dalla scena natalizia: anche il 23 dicembre e l'Epifania.
+    const christmasLights = (now.getMonth() === 11 && now.getDate() >= 23) || (now.getMonth() === 0 && now.getDate() <= 6);
+    root.toggleAttribute('data-christmas-lights', christmasLights);
+
     root.toggleAttribute('data-christmas-day', now.getMonth() === 11 && now.getDate() === 25);
     root.toggleAttribute('data-epiphany', now.getMonth() === 0 && now.getDate() === 6);
     const newYearEve = now.getMonth() === 11 && now.getDate() === 31;
