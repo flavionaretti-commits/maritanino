@@ -669,7 +669,7 @@ body.move-mode .card{cursor:pointer}
   display:block;flex:0 0 57%;width:57%;height:auto;align-self:stretch;
   object-fit:contain;object-position:center;
 }
-:root[data-christmas] .santa-hat{
+:root[data-santa-hat] .santa-hat{
   display:block;position:absolute;z-index:3;top:-23%;left:-12%;
   width:82%;height:auto;overflow:visible;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.24));
@@ -685,7 +685,7 @@ body.move-mode .card{cursor:pointer}
 @media print{
   :root[data-christmas] body::before,
   :root[data-christmas] .christmas-art,
-  :root[data-christmas] .santa-hat{display:none!important}
+  :root[data-santa-hat] .santa-hat{display:none!important}
   :root[data-christmas] .hero{background:var(--panel);color:var(--ink)}
   :root[data-christmas] .hero p{color:var(--muted)}
 }
@@ -3989,6 +3989,7 @@ if ("serviceWorker" in navigator) {
     root.toggleAttribute('data-christmas-lights', christmasLights);
 
     root.toggleAttribute('data-christmas-day', now.getMonth() === 11 && now.getDate() === 25);
+    root.toggleAttribute('data-santa-hat', now.getMonth() === 11 && (now.getDate() === 24 || now.getDate() === 25));
     root.toggleAttribute('data-epiphany', now.getMonth() === 0 && now.getDate() === 6);
     const newYearEve = now.getMonth() === 11 && now.getDate() === 31;
     const newYearDay = now.getMonth() === 0 && now.getDate() === 1;
