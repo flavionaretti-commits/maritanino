@@ -1430,7 +1430,7 @@ body.move-mode .card{cursor:pointer}
     </button>
 
 
-    <button class="card menu" data-key="materiali" data-menu="documentiSheet">
+    <button class="card menu" id="materiali" data-key="materiali" data-menu="documentiSheet">
       <span class="badge">MENU</span><span class="emoji">🗂️</span>
       <b>Documenti</b>
       <p>Consulta i documenti condivisi riservati al personale della Maritano.</p>
@@ -2050,6 +2050,11 @@ body.move-mode .card{cursor:pointer}
         <div><b>Iscritti MEDIA alle MEDIE</b><small>Documento riservato · Microsoft Teams</small></div>
         <span class="menu-arrow">›</span>
       </button>
+      <button class="menu-item submenu-link" data-link-key="rappresentantiClasse" data-link-label="Rappresentanti di classe">
+        <span class="emoji">👪</span>
+        <div><b>Rappresentanti di classe</b><small>Documento riservato · Google Drive</small></div>
+        <span class="menu-arrow">›</span>
+      </button>
     </div>
   </div>
 </div>
@@ -2145,6 +2150,7 @@ body.move-mode .card{cursor:pointer}
 
 <script>
 const LINKS={
+  rappresentantiClasse:"https://drive.google.com/file/d/1xtPiWmPBguIf2feyArhWZ13DKSTxD7Bz/view?usp=sharing",
   calendario:"https://drive.google.com/file/d/1O7biR9mM_MZrlw4Rcjv5LkzrwBmkA5Io/view?usp=drive_link",
   calendarioRegionale:"https://drive.google.com/file/d/1diLlqgQzTIwbNrqHRdgX9cCEk7mDz54x/view?usp=drive_link",
   orarioGenerale:"https://drive.google.com/file/d/10vtKO4I0ptcXWyvhGKE7H2U32ZIGGINv/view?usp=sharing",
@@ -2831,6 +2837,7 @@ const DOC_SECTION_GROUPS={
   alunniBtn:["alunniSheet"],
   regolamentiBtn:["regolamentiSheet"],
   modulisticaBtn:["modulisticaSheet"],
+  materiali:["documentiSheet"],
   giocoCaseBtn:["giocoCaseSheet"]
 };
 
